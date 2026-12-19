@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi de stage et d'emploi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#f1ede7);--soft:light-dark(#5b5650,#b3aca3);--line:light-dark(#d6d1ca,#3a3530);--acc:light-dark(#c8371e,#ef6a4f);--accink:#fff;--blue:light-dark(#1f5fa8,#7fb0ec)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:26px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
+.tabs{display:flex;gap:4px;margin-top:20px;border-bottom:2px solid var(--ink);overflow-x:auto}
+.tabs button{min-height:44px;padding:0 18px;border:0;background:none;font-weight:500;color:var(--soft);border-radius:6px 6px 0 0;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);font-weight:500}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.stats{display:flex;flex-wrap:wrap;gap:24px;margin:18px 0 6px}
+.stats div{font-size:13px;color:var(--soft)}
+.stats b{display:block;font-size:30px;line-height:1;color:var(--ink)}
+.stats .hot b{color:var(--acc)}
+#note{font-size:13px;color:var(--soft);min-height:20px;margin-bottom:10px}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Suivi de stage et d'emploi</h1>
+        <p>Tes demandes, tes candidatures, tes relances et tes entrevues au même endroit. Inclut une liste de départ de 38 milieux de stage à Montréal, à Laval et sur la Rive-Nord.</p>
+      </div>
+      <button class="btn main" id="addBtn" type="button">+ Ajouter</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" id="tab-stage" data-v="stage" type="button">Stages</button>
+      <button role="tab" id="tab-emploi" data-v="emploi" type="button">Emplois</button>
+      <button role="tab" id="tab-cal" data-v="cal" type="button">Calendrier</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+#formBox{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:22px 0}
+#formBox.open{display:block}
+#formBox h2{font-size:24px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px 16px}
+label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
+label.wide{grid-column:1/-1}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+textarea{min-height:80px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#formErr{color:var(--acc);font-size:14px;align-self:center}
+</style>
+<section id="formBox">
+  <form class="wrap" id="form" autocomplete="off">
+    <h2 id="formTitle">Nouvelle demande</h2>
+    <div class="grid" id="formGrid"></div>
+    <div class="actions">
+      <button class="btn main" type="submit">Enregistrer</button>
+      <button class="btn" type="button" id="cancelBtn">Annuler</button>
+      <span id="formErr" role="alert"></span>
+    </div>
+    <datalist id="cats"><option>Infogérance (MSP)</option><option>Réparation et boutique</option><option>Centre de services scolaire</option><option>Cégep</option><option>Santé</option><option>Municipalité</option><option>Grande entreprise (TI interne)</option><option>Événementiel et audiovisuel</option></datalist>
+  </form>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1 1 220px;width:auto}
+.bar select{width:auto}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px}
+.chk input{width:20px;min-height:20px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:20px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:500;text-align:start;color:var(--soft);padding:10px 12px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.name{font-weight:700}
+.sub{font-size:13px;color:var(--soft)}
+.pill{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--line)}
+.p-Haute{background:var(--acc);color:var(--accink)}
+td select{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
+.dl{font-size:14px;white-space:nowrap}
+.due{color:var(--acc);font-weight:700}
+.step{font-weight:700}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a,.mini{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:14px}
+.links a:hover,.mini:hover{border-color:var(--ink)}
+.mail{position:relative}
+.mail summary{list-style:none;display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:14px;cursor:pointer}
+.mail summary::-webkit-details-marker{display:none}
+.mail[open] summary{border-color:var(--ink)}
+.mail .menu{position:absolute;z-index:5;top:calc(100% + 4px);left:0;min-width:240px;display:grid;background:var(--panel);border:1px solid var(--ink);border-radius:6px;padding:4px;box-shadow:0 6px 20px rgb(0 0 0/.18)}
+.mail .menu a,.mail .menu button{display:flex;align-items:center;min-height:44px;padding:0 12px;border:0;border-radius:4px;background:none;color:var(--ink);text-decoration:none;font-size:15px;text-align:start}
+.mail .menu a:hover,.mail .menu button:hover{background:var(--bg)}
+.mini.warn{border-color:var(--acc);color:var(--acc)}
+.contact{font-size:13px;color:var(--soft);margin-top:6px;overflow-wrap:anywhere}
+.empty{padding:40px 16px;text-align:center;color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
+</style>
+<main class="wrap">
+  <div class="stats" id="stats"></div>
+  <div id="note">Chargement…</div>
+
+  <section id="listView">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Chercher une entreprise, une ville, un poste…" aria-label="Chercher">
+      <select id="fStatut" aria-label="Filtrer par statut"></select>
+      <label class="chk"><input type="checkbox" id="fDue"> Relances dues</label>
+    </div>
+    <div class="sheet">
+      <table class="stack" id="list">
+        <thead id="thead"></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden></div>
+    </div>
+  </section>
+
+<style>
+.calhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.calhead h2{font-size:clamp(24px,4vw,32px);flex:1 1 200px;text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cal .dow{font-size:13px;color:var(--soft);padding:8px;border-bottom:2px solid var(--ink)}
+.day{min-height:104px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);text-align:start;border-top:0;border-left:0;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.day:nth-child(7n+7){border-right:0}
+.day.out{background:var(--bg);color:var(--soft)}
+.day .n{font-size:14px;font-weight:500}
+.day.today .n{background:var(--acc);color:var(--accink);border-radius:99px;padding:0 7px;align-self:flex-start}
+.day.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.ev{font-size:13px;line-height:1.25;padding:2px 5px;border-radius:4px;background:var(--line);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ev.relance{background:var(--acc);color:var(--accink)}
+.ev.etape{background:var(--ink);color:var(--bg)}
+.ev.limite{border:1px solid var(--acc);background:none;color:var(--acc)}
+.ev.envoi{background:none;border:1px solid var(--line);color:var(--soft)}
+.dots{display:none;gap:3px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--soft)}
+.dots i.relance,.dots i.limite{background:var(--acc)}.dots i.etape{background:var(--ink)}
+@media(max-width:700px){.calhead h2{flex-basis:100%}.day{min-height:56px}.day .ev{display:none}.dots{display:flex}}
+.agenda{margin:22px 0 30px}
+.agenda h3{font-size:20px;margin:0 0 10px}
+.agenda ul{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.agenda li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.agenda li:last-child{border-bottom:0}
+.agenda .when{font-size:14px;color:var(--soft)}
+.agenda button{background:none;border:0;padding:0;text-align:start;color:var(--ink)}
+.agenda button:hover{text-decoration:underline}
+.tag{font-size:13px;color:var(--soft)}
+.tag.relance,.tag.limite{color:var(--acc);font-weight:700}
+.tag.etape{color:var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+</style>
+  <section id="calView" hidden>
+    <div class="calhead">
+      <h2 id="calTitle"></h2>
+      <button class="btn" type="button" id="calPrev" aria-label="Mois précédent">←</button>
+      <button class="btn" type="button" id="calToday">Aujourd'hui</button>
+      <button class="btn" type="button" id="calNext" aria-label="Mois suivant">→</button>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i style="background:var(--ink)"></i>Entrevue ou prochaine étape</span>
+      <span><i style="background:var(--acc)"></i>Relance à faire</span>
+      <span><i style="border:1px solid var(--acc)"></i>Date limite pour postuler</span>
+      <span><i style="border:1px solid var(--line)"></i>Envoyé ou postulé</span>
+    </div>
+    <div class="agenda">
+      <h3 id="agTitle">À venir</h3>
+      <ul id="agenda"></ul>
+    </div>
+  </section>
+
+  <div class="tools">
+    <button class="btn" type="button" id="expBtn">Exporter (sauvegarde)</button>
+    <button class="btn" type="button" id="impBtn">Importer</button>
+    <button class="btn" type="button" id="csvBtn">Fichier Excel (CSV)</button>
+    <button class="btn" type="button" id="seedBtn">Remettre la liste de départ</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+  <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Exporter » de temps en temps pour garder une copie de sauvegarde, et « Importer » pour la récupérer sur un autre ordinateur. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire.</footer>
+</main>
+
+<script>
+{
+const SEED=[
+["Centre de services scolaire des Affluents","Centre de services scolaire","Repentigny / Terrebonne","Haute","rh@cssda.gouv.qc.ca","450 492-9400","","","","Organisme dont fait partie le CFP des Riverains, 2e plus gros employeur de Lanaudière. Écrire aux ressources humaines (téléphone : poste 6600). Demander aussi au responsable des stages du CFP."],
+["Informatique Amerix","Infogérance (MSP)","Repentigny","Haute","","450 657-0619","https://www.informatiqueamerix.com","534, rue Notre-Dame, bureau 100, Repentigny","","Soutien aux usagers de PME, serveurs, Microsoft 365. Petite équipe. Le courriel est masqué sur leur site : appeler ou passer au bureau avec son CV."],
+["Ulogik","Infogérance (MSP)","Repentigny / Montréal","Haute","emploi@ulogik.com","","","440, rue Notre-Dame, Repentigny","","Soutien technique aux PME. C'est l'adresse qu'ils donnent pour recevoir les CV. Leur dernière offre était pour un poste en présentiel à Montréal."],
+["SRS Informatique","Infogérance (MSP)","Repentigny","Haute","support@srsinformatique.com","450 582-9191","https://www.srsinformatique.com","10, rue Notre-Dame, Repentigny","","En affaires depuis 1989 : Microsoft 365, sauvegarde, serveurs et un volet gaming. Le courriel est celui du soutien technique : écrire « Demande de stage » dans l'objet, ou appeler."],
+["CGL Micro","Réparation et boutique","Repentigny / Terrebonne","Haute","","450 654-4659","","199, rue Saint-Paul, Repentigny","","Atelier de réparation et vente d'ordinateurs. Deuxième succursale au 2178, chemin Gascon, Terrebonne."],
+["Micro Informatique Extrême","Réparation et boutique","Repentigny","Moyenne","","","","1206, boul. de l'Assomption, Repentigny","","Réparation, réseautique, téléphonie IP. Pas de courriel public : passer en boutique avec son CV."],
+["Info-Secours Services Informatiques","Réparation et boutique","Repentigny","Moyenne","","","","1420B, boul. le Bourg-Neuf, Repentigny","","Dépannage, réparation, PC gamer et réalité virtuelle. Pas de courriel public : passer en boutique avec son CV."],
+["GCV informatique","Infogérance (MSP)","Terrebonne","Haute","","","","1182, rue Lévis, porte 5, Terrebonne","","Services TI aux entreprises de la Rive-Nord. Pas de courriel public : formulaire de leur site ou appel."],
+["Click Tech Ordinateurs","Réparation et boutique","Terrebonne","Moyenne","","","","1299, boul. des Seigneurs, local 110, Terrebonne","","Réparation PC et Mac, réseaux sans fil, service à domicile. Pas de courriel public : passer en boutique."],
+["Natrix Technologies","Infogérance (MSP)","Laval","Moyenne","","450 963-6661","","4593, Desserte Nord Autoroute 440, Laval","","Services TI pour entreprises à Laval."],
+["Techvien Informatique","Infogérance (MSP)","Laval","Moyenne","","","","","","Soutien informatique, réparation, service aux entreprises. Aucun contact fiable trouvé : chercher sur Google Maps ou Pages Jaunes."],
+["Connextek","Infogérance (MSP)","Montréal (Anjou)","Moyenne","","","","9060, boul. Parkway, Montréal","Pierre Dessureault (président)","Département TI des PME de moins de 200 employés, depuis 2001. Environ 20 minutes de Repentigny par la 40. Pas de courriel public."],
+["SCAL Informatique","Infogérance (MSP)","Montréal","Moyenne","","","","","","Fournisseur de services TI gérés, équipe de 11 à 25. Passer par le formulaire de leur site."],
+["MMO Techno","Infogérance (MSP)","Laval","Moyenne","","","https://www.mmotechno.com","3055, boul. Saint-Martin Ouest, Laval","Audrey Beaudoin (responsable RH)","Services TI gérés pour PME."],
+["Resitek","Infogérance (MSP)","Montréal","Moyenne","","514 447-7840","https://www.resitek.com","","","Soutien informatique, câblage réseau, serveurs, Microsoft 365. Dessert Montréal et Laval. Pas de courriel public."],
+["Groupe Access","Infogérance (MSP)","Montréal","Moyenne","","","","","","Grosse firme TI et cybersécurité. Plus structurée, peut avoir un programme de stages : voir la page Carrières de leur site."],
+["Centre de services scolaire de la Pointe-de-l'Île","Centre de services scolaire","Montréal (est)","Moyenne","","514 642-9520","https://carrieres.csspi.ca","","","Embauche des techniciens en informatique, proche de la Rive-Nord par la 40. Ressources humaines : poste 19840."],
+["Centre de services scolaire de Laval","Centre de services scolaire","Laval","Moyenne","","","https://csslaval-carriere.vipcloud.ca","","","Accueille des stagiaires en informatique pour la session hiver-printemps (janvier à juin). Postuler en ligne sur leur portail carrières."],
+["Cégep régional de Lanaudière","Cégep","Repentigny / L'Assomption / Terrebonne / Joliette","Moyenne","","","","","","Direction des technologies de l'information au siège social de Repentigny. Pas de courriel de stage publié : appeler les RH ou passer par le CFP."],
+["Collège Montmorency","Cégep","Laval","Moyenne","","","","","","Gros cégep avec un service des technologies de l'information. Pas de démarche de stage publiée : voir leur portail de recrutement."],
+["Santé Québec – Lanaudière (ex-CISSS de Lanaudière)","Santé","Lanaudière","Haute","stages.cissslan@ssss.gouv.qc.ca","","","","","Les stages en informatique de Lanaudière, des Laurentides et de Laval passent par ici. Il y a aussi un formulaire de demande de stage en ligne de Santé Québec Lanaudière. Demander au CFP s'il a une entente."],
+["Ville de Repentigny","Municipalité","Repentigny","Moyenne","","","https://atlas.workland.com/careers/ville-de-repentigny","","","Service des TI municipal. Postuler sur leur plateforme d'emplois Workland."],
+["Ville de Terrebonne","Municipalité","Terrebonne","Moyenne","","","https://www.ville.terrebonne.qc.ca/carrieres","","","Service des TI municipal. Offre des stages dans plusieurs domaines. Créer un profil en ligne : les candidatures par courriel sont refusées."],
+["Ville de Laval","Municipalité","Laval","Basse","","","","","","Gros service TI, mais plus de concurrence. Voir la section Emplois du site de la Ville."],
+["Solotech","Événementiel et audiovisuel","Montréal (Hochelaga)","Haute","","","","","","Leader mondial en audiovisuel et spectacles. Postes de technicien de soutien et des stages : voir leur page Carrières ou Indeed."],
+["Centre de services scolaire de Montréal (CSSDM)","Centre de services scolaire","Montréal","Haute","Ti.stages@cssdm.gouv.qc.ca","","","","","Accueille officiellement des stagiaires du DEP en soutien informatique. Le courriel doit contenir : nom, coordonnées, programme, durée, dates de début et de fin, horaire, documents du CFP sur le stage, CV (et lettre), date limite de réponse (au moins une semaine)."],
+["Coke Canada Bottling (Coca-Cola)","Grande entreprise (TI interne)","Montréal-Est / Lachine","Haute","","","https://careers.coca-colacompany.com","","","Centre de distribution sur le boulevard de l'Assomption à Montréal et usine à Lachine. Postuler sur leur site Carrières ou chercher le responsable TI sur LinkedIn."],
+["STM (Société de transport de Montréal)","Grande entreprise (TI interne)","Montréal","Haute","","","https://www.stm.info","","","Énorme parc informatique (bureaux, garages, centres d'entretien). Pas de courriel : section Emploi > Stages de leur site."],
+["exo (transport collectif)","Grande entreprise (TI interne)","Montréal / couronne nord","Moyenne","","","https://exo.quebec","","","Opère le train de Mascouche qui passe à Repentigny et Terrebonne. Section À propos > Carrières."],
+["Hydro-Québec","Grande entreprise (TI interne)","Montréal","Moyenne","","","","","","Très gros service TI, programme de stages structuré : section Stages de leur site Carrières."],
+["Desjardins","Grande entreprise (TI interne)","Montréal et régions","Moyenne","","","","","","Énorme équipe de soutien TI aux employés et aux caisses : section Stages de leur site Carrières."],
+["Banque Nationale","Grande entreprise (TI interne)","Montréal","Moyenne","","","","","","Siège social à Montréal, centre d'assistance TI interne : section Étudiants et stages de leur site Carrières."],
+["Alimentation Couche-Tard","Grande entreprise (TI interne)","Laval","Moyenne","","","","","","Siège social à Laval : soutien TI aux bureaux et aux dépanneurs. Site Carrières ou LinkedIn."],
+["Metro inc.","Grande entreprise (TI interne)","Montréal","Moyenne","","","","","","Siège social et centres de distribution : soutien TI aux magasins et aux bureaux. Site Carrières de Metro."],
+["Saputo","Grande entreprise (TI interne)","Montréal (Saint-Léonard)","Moyenne","","","","","","Siège social dans l'est de Montréal, soutien TI aux usines et aux bureaux. Site Carrières de Saputo."],
+["SAQ","Grande entreprise (TI interne)","Montréal","Moyenne","","","","","","Siège social et centre de distribution dans l'est, soutien TI aux succursales. Section Stages de leur site Carrières."],
+["Loto-Québec","Grande entreprise (TI interne)","Montréal","Moyenne","","","","","","Gros service TI, embauche des stagiaires. Site Carrières de Loto-Québec."],
+["Vidéotron / Québecor","Grande entreprise (TI interne)","Montréal","Moyenne","","","","","","Télécom avec soutien TI interne pour des milliers d'employés. Site Carrières de Vidéotron."]
+].map((a,i)=>({id:"depart-"+(i+1),entreprise:a[0],categorie:a[1],ville:a[2],priorite:a[3],statut:"À contacter",date:"",courriel:a[4],telephone:a[5],site:a[6],adresse:a[7],personne:a[8],notes:a[9],cree:""}));
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>s?parse(s).toLocaleDateString("fr-CA",{day:"numeric",month:"short"}):"";
+const longDate=s=>parse(s).toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long"});
+const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"");
+const PR=["Haute","Moyenne","Basse"];
+
+const common=[
+ {k:"ville",l:"Ville"},
+ {k:"priorite",l:"Priorité",t:"select",o:PR},
+ {k:"statut",l:"Statut",t:"select"},
+ {k:"date",l:"",t:"date"},
+ {k:"etape",l:"Entrevue ou prochaine étape (date)",t:"date"},
+ {k:"etapeTxt",l:"Entrevue ou prochaine étape (détail)",ph:"Entrevue à 10 h, appel de suivi…"},
+ {k:"courriel",l:"Courriel",t:"email",ph:"rh@entreprise.com"},
+ {k:"telephone",l:"Téléphone",t:"tel",ph:"450 555-1234"},
+ {k:"site",l:"Site web",ph:"entreprise.com"},
+ {k:"adresse",l:"Adresse",ph:"Pour le bouton Itinéraire"},
+ {k:"personne",l:"Personne-ressource"}
+];
+const L={
+ stage:{key:"suivi-stage-v1",nom:"Stages",un:"demande de stage",statuts:["À contacter","Envoyé","Relancé","Entrevue","Accepté","Refusé"],sent:["Envoyé","Relancé"],envoiTxt:"Envoyé",dateLabel:"Date de contact",
+  sujet:"Demande de stage en soutien informatique",
+  fields:[{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats",ph:"Infogérance, école, santé…"},...common,{k:"notes",l:"Notes",t:"area",ph:"Numéro de demande, ce qu'ils demandent, date limite…"}]},
+ emploi:{key:"suivi-emploi-v1",nom:"Emplois",un:"candidature",statuts:["À postuler","Postulé","Relancé","Entrevue","Offre reçue","Accepté","Refusé"],sent:["Postulé","Relancé"],envoiTxt:"Postulé",dateLabel:"Date de candidature",
+  sujet:"Candidature : technicien en soutien informatique",
+  fields:[{k:"poste",l:"Poste *",req:1,ph:"Technicien en soutien informatique"},{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats"},{k:"offre",l:"Lien de l'offre",ph:"jobillico.com/…"},{k:"limite",l:"Date limite pour postuler",t:"date"},{k:"salaire",l:"Salaire ou taux horaire",ph:"25 $ / h"},...common,{k:"notes",l:"Notes",t:"area",ph:"Ce qu'ils demandent, horaire, avantages…"}]}
+};
+const relance=(c,r)=>(isDate(r.date)&&c.sent.includes(r.statut))?addDays(r.date,7):"";
+
+const data={stage:[],emploi:[]};
+function load(c){try{const v=JSON.parse(localStorage.getItem(c.key)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
+function put(c,l){try{localStorage.setItem(c.key,JSON.stringify(l))}catch(e){$("note").textContent="Impossible d'enregistrer dans ce navigateur (stockage bloqué ou plein)."}}
+function save(kind,r){const c=L[kind];data[kind]=data[kind].filter(x=>x.id!==r.id);data[kind].push(r);put(c,data[kind]);renderAll()}
+function del(kind,id){data[kind]=data[kind].filter(x=>x.id!==id);put(L[kind],data[kind]);renderAll()}
+
+data.stage=load(L.stage);data.emploi=load(L.emploi);
+{let seeded=false;try{seeded=localStorage.getItem("suivi-stage-v1-depart")==="1"}catch(e){}
+ if(!seeded&&!data.stage.length){data.stage=SEED.map(r=>({...r}));put(L.stage,data.stage);try{localStorage.setItem("suivi-stage-v1-depart","1")}catch(e){}}}
+
+let view="stage",editing=null,editKind=null,armed=null,calMonth=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),selDay=null;
+
+function setView(v){
+  if(!["stage","emploi","cal"].includes(v))v="stage";
+  view=v;
+  for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
+  $("listView").hidden=v==="cal";$("calView").hidden=v!=="cal";
+  $("addBtn").hidden=v==="cal";
+  $("seedBtn").hidden=v!=="stage";
+  $("csvBtn").hidden=v==="cal";
+  if(v!=="cal"){
+    const c=L[v];
+    $("addBtn").textContent="+ Ajouter une "+c.un;
+    $("fStatut").innerHTML=`<option value="">Tous les statuts</option>`+c.statuts.map(s=>`<option>${esc(s)}</option>`).join("");
+    $("q").value="";$("fDue").checked=false;
+    $("thead").innerHTML=`<tr><th>${v==="emploi"?"Poste et entreprise":"Entreprise"}</th><th>Priorité</th><th>Statut</th><th>Dates</th><th>Contact</th><th></th></tr>`;
+  }
+  closeForm();
+  if(location.hash!=="#"+(v==="cal"?"calendrier":v==="emploi"?"emplois":"stages"))history.replaceState(null,"","#"+(v==="cal"?"calendrier":v==="emploi"?"emplois":"stages"));
+  $("note").textContent=v==="emploi"&&!data.emploi.length?"Quand ton stage est fini, ajoute ici les postes qui t'intéressent.":"Tout est enregistré automatiquement dans ce navigateur.";
+  renderAll();
+}
+for(const b of document.querySelectorAll(".tabs button"))b.addEventListener("click",()=>setView(b.dataset.v));
+const fromHash=()=>({"#emplois":"emploi","#calendrier":"cal"}[location.hash]||"stage");
+addEventListener("hashchange",()=>{const v=fromHash();if(v!==view)setView(v)});
+
+function stats(){
+  const t=today();
+  if(view==="cal"){
+    const ev=events(),up=ev.filter(e=>e.d>=t&&e.d<=addDays(t,7));
+    const box=[["Cette semaine",up.length],["Entrevues à venir",ev.filter(e=>e.type==="etape"&&e.d>=t).length],["Relances dues",ev.filter(e=>e.type==="relance"&&e.d<=t).length,"hot"]];
+    $("stats").innerHTML=box.map(([l,v,c])=>`<div class="${v&&c?c:""}"><b>${v}</b>${l}</div>`).join("");return;
+  }
+  const c=L[view],rows=data[view],n=s=>rows.filter(r=>r.statut===s).length;
+  const due=rows.filter(r=>{const x=relance(c,r);return x&&x<=t}).length;
+  const box=view==="stage"
+   ?[["Entreprises",rows.length],["Envoyées",n("Envoyé")+n("Relancé")],["Entrevues",n("Entrevue")],["Acceptées",n("Accepté")],["Relances dues",due,"hot"]]
+   :[["Candidatures",rows.length],["Postulées",n("Postulé")+n("Relancé")],["Entrevues",n("Entrevue")],["Offres",n("Offre reçue")+n("Accepté")],["Relances dues",due,"hot"]];
+  $("stats").innerHTML=box.map(([l,v,cl])=>`<div class="${v&&cl?cl:""}"><b>${v}</b>${l}</div>`).join("");
+}
+
+function links(c,r){
+  const out=[],txt=[];
+  const mail=(r.courriel||"").trim();
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){
+    const sj=encodeURIComponent(r.poste?"Candidature : "+r.poste:c.sujet),to=encodeURIComponent(mail);
+    out.push(`<details class="mail"><summary>Courriel ▾</summary><div class="menu">
+      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${sj}" target="_blank" rel="noopener">Gmail</a>
+      <a href="https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${sj}" target="_blank" rel="noopener">Outlook / Hotmail</a>
+      <a href="mailto:${esc(mail)}?subject=${sj}">App de courriel de l'ordinateur</a>
+      <button type="button" class="copy" data-copy="${esc(mail)}">Copier l'adresse</button></div></details>`);
+    txt.push(esc(mail))}
+  const tel=(r.telephone||"").replace(/[^\d+]/g,"");
+  if(tel.length>=7){out.push(`<a href="tel:${esc(tel.length===10?"+1"+tel:tel)}">Appeler</a>`);txt.push(esc(r.telephone))}
+  if(/^https:\/\//.test(r.offre||""))out.push(`<a href="${esc(r.offre)}" target="_blank" rel="noopener">Offre</a>`);
+  if(/^https:\/\//.test(r.site||""))out.push(`<a href="${esc(r.site)}" target="_blank" rel="noopener">Site web</a>`);
+  if(r.adresse)out.push(`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.adresse)}" target="_blank" rel="noopener">Itinéraire</a>`);
+  return `<div class="links">${out.join("")}</div>${txt.length?`<div class="contact">${txt.join(" · ")}</div>`:""}`;
+}
+
+function renderList(){
+  const c=L[view],t=today(),q=$("q").value.trim().toLowerCase(),s=$("fStatut").value,d=$("fDue").checked;
+  const list=data[view].filter(r=>(!q||[r.poste,r.entreprise,r.ville,r.categorie,r.notes,r.personne].join(" ").toLowerCase().includes(q))&&(!s||r.statut===s)&&(!d||(relance(c,r)&&relance(c,r)<=t)))
+   .sort((a,b)=>PR.indexOf(a.priorite)-PR.indexOf(b.priorite)||String(a.entreprise).localeCompare(b.entreprise,"fr"));
+  $("tbody").innerHTML=list.map(r=>{
+    const rel=relance(c,r),dates=[];
+    if(isDate(r.date))dates.push(`<div class="dl">${c.sent.includes(r.statut)||r.statut!==c.statuts[0]?esc(c.envoiTxt):"Date"} ${esc(nice(r.date))}</div>`);
+    if(rel)dates.push(`<div class="dl ${rel<=t?"due":""}">Relance ${esc(nice(rel))}${rel<=t?" (à faire)":""}</div>`);
+    if(isDate(r.etape))dates.push(`<div class="dl step">${esc(r.etapeTxt||"Prochaine étape")} : ${esc(nice(r.etape))}</div>`);
+    if(isDate(r.limite))dates.push(`<div class="dl ${r.limite<=addDays(t,3)?"due":""}">Date limite ${esc(nice(r.limite))}</div>`);
+    const head=view==="emploi"?`<div class="name">${esc(r.poste)}</div><div>${esc(r.entreprise)}</div>`:`<div class="name">${esc(r.entreprise)}</div>`;
+    return `<tr data-id="${esc(r.id)}">
+      <td>${head}<div class="sub">${esc([r.categorie,r.ville,r.salaire].filter(Boolean).join(" · "))}</div>${r.personne?`<div class="sub">Contact : ${esc(r.personne)}</div>`:""}${r.notes?`<div class="sub">${esc(r.notes)}</div>`:""}</td>
+      <td><span class="pill p-${esc(r.priorite)}">${esc(r.priorite||"")}</span></td>
+      <td><select data-act="statut" aria-label="Statut">${c.statuts.map(x=>`<option${x===r.statut?" selected":""}>${esc(x)}</option>`).join("")}</select></td>
+      <td>${dates.join("")}</td>
+      <td>${links(c,r)}</td>
+      <td><div class="links"><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini" data-act="job" type="button">Vers Emplois</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
+    </tr>`}).join("");
+  const e=$("empty");
+  if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Vers Emplois » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Remettre la liste de départ »."}
+  else if(!list.length){e.hidden=false;e.textContent="Rien ne correspond à ces filtres."}
+  else e.hidden=true;
+}
+
+function events(){
+  const ev=[];
+  for(const kind of ["stage","emploi"]){
+    const c=L[kind];
+    for(const r of data[kind]){
+      const who=kind==="emploi"&&r.poste?r.poste+" – "+r.entreprise:r.entreprise;
+      const base={kind,id:r.id,who};
+      if(isDate(r.date)&&c.sent.includes(r.statut))ev.push({...base,d:r.date,type:"envoi",what:kind==="emploi"?"Candidature envoyée":"Demande envoyée"});
+      const rel=relance(c,r);if(rel)ev.push({...base,d:rel,type:"relance",what:"Relance"});
+      if(isDate(r.etape))ev.push({...base,d:r.etape,type:"etape",what:r.etapeTxt||"Prochaine étape"});
+      if(isDate(r.limite))ev.push({...base,d:r.limite,type:"limite",what:"Date limite pour postuler"});
+    }
+  }
+  const rank={etape:0,relance:1,limite:2,envoi:3};
+  return ev.sort((a,b)=>a.d.localeCompare(b.d)||rank[a.type]-rank[b.type]);
+}
+
+function renderCal(){
+  const ev=events(),t=today(),by={};
+  for(const e of ev)(by[e.d]=by[e.d]||[]).push(e);
+  $("calTitle").textContent=calMonth.toLocaleDateString("fr-CA",{month:"long",year:"numeric"});
+  const start=new Date(calMonth);start.setDate(1-((calMonth.getDay()+6)%7));
+  const cells=["lun.","mar.","mer.","jeu.","ven.","sam.","dim."].map(d=>`<div class="dow">${d}</div>`);
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d),list=by[k]||[];
+    if(i===35&&d.getMonth()!==calMonth.getMonth())break;
+    cells.push(`<button type="button" class="day${d.getMonth()!==calMonth.getMonth()?" out":""}${k===t?" today":""}${k===selDay?" sel":""}" data-d="${k}" aria-label="${esc(longDate(k))}, ${list.length} élément${list.length>1?"s":""}">
+      <span class="n">${d.getDate()}</span>
+      ${list.slice(0,3).map(e=>`<span class="ev ${e.type}">${esc(e.what==="Relance"||e.type==="envoi"?e.who:e.what+" · "+e.who)}</span>`).join("")}
+      ${list.length>3?`<span class="tag">+${list.length-3} autre${list.length-3>1?"s":""}</span>`:""}
+      <span class="dots">${list.map(e=>`<i class="${e.type}"></i>`).join("")}</span>
+    </button>`);
+  }
+  $("cal").innerHTML=cells.join("");
+  let items,title;
+  if(selDay){items=by[selDay]||[];title=longDate(selDay)}
+  else{items=ev.filter(e=>e.d>=addDays(t,-7)&&e.d<=addDays(t,21)&&(e.type!=="envoi"||e.d>=t));title="À venir (et relances en retard)";items=items.filter(e=>e.d>=t||e.type==="relance")}
+  $("agTitle").textContent=title.charAt(0).toUpperCase()+title.slice(1);
+  $("agenda").innerHTML=items.length?items.map(e=>`<li><span class="when">${esc(nice(e.d))}${e.d<t?" (en retard)":""}</span><span><span class="tag ${e.type}">${esc(e.what)}</span><br><button type="button" data-k="${e.kind}" data-id="${esc(e.id)}">${esc(e.who)}</button> <span class="tag">${e.kind==="emploi"?"Emplois":"Stages"}</span></span></li>`).join(""):`<li><span class="when"></span><span class="tag">Rien de prévu${selDay?" ce jour-là":" pour les prochaines semaines"}. Ajoute une date d'entrevue ou de prochaine étape dans une fiche pour la voir ici.</span></li>`;
+}
+
+function renderAll(){stats();if(view==="cal")renderCal();else renderList()}
+
+$("calPrev").addEventListener("click",()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);selDay=null;renderCal()});
+$("calNext").addEventListener("click",()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);selDay=null;renderCal()});
+$("calToday").addEventListener("click",()=>{const d=new Date();calMonth=new Date(d.getFullYear(),d.getMonth(),1);selDay=today();renderCal()});
+$("cal").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;selDay=selDay===b.dataset.d?null:b.dataset.d;renderCal()});
+$("agenda").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const r=data[b.dataset.k].find(x=>x.id===b.dataset.id);if(!r)return;setView(b.dataset.k);openForm(b.dataset.k,r)});
+
+function field(f,c){
+  const id="f-"+f.k,ph=f.ph?` placeholder="${esc(f.ph)}"`:"",lab=f.k==="date"?c.dateLabel:f.l;
+  let ctl;
+  if(f.t==="select"){const o=f.k==="statut"?c.statuts:f.o;ctl=`<select id="${id}">${o.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`}
+  else if(f.t==="area")ctl=`<textarea id="${id}"${ph}></textarea>`;
+  else ctl=`<input id="${id}" type="${f.t||"text"}"${ph}${f.list?` list="${f.list}"`:""}${f.req?" required":""}>`;
+  return `<label${f.t==="area"?' class="wide"':""}>${esc(lab)}${ctl}</label>`;
+}
+function openForm(kind,r){
+  const c=L[kind];editKind=kind;editing=r?r.id:null;
+  $("formTitle").textContent=(r?"Modifier la ":"Nouvelle ")+c.un;
+  $("formGrid").innerHTML=c.fields.map(f=>field(f,c)).join("");
+  for(const f of c.fields)$("f-"+f.k).value=r?(r[f.k]||""):"";
+  if(!r){$("f-priorite").value="Moyenne";$("f-statut").value=c.statuts[0]}
+  else if(!c.statuts.includes(r.statut))$("f-statut").value=c.statuts[0];
+  $("formErr").textContent="";
+  $("formBox").classList.add("open");
+  $("formGrid").querySelector("input").focus();
+  $("formBox").scrollIntoView({block:"start"});
+}
+function closeForm(){$("formBox").classList.remove("open");editing=null;editKind=null}
+$("addBtn").addEventListener("click",()=>openForm(view,null));
+$("cancelBtn").addEventListener("click",closeForm);
+const fixUrl=u=>{u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u.replace(/^http:\/\//i,"https://")};
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const kind=editKind,c=L[kind],r={id:editing||newId()};
+  for(const f of c.fields)r[f.k]=$("f-"+f.k).value.trim();
+  const miss=c.fields.find(f=>f.req&&!r[f.k]);
+  if(miss){$("formErr").textContent="« "+miss.l.replace(" *","")+" » est obligatoire.";return}
+  r.site=fixUrl(r.site||"");if("offre" in r)r.offre=fixUrl(r.offre);
+  if(c.sent.includes(r.statut)&&!r.date)r.date=today();
+  const old=data[kind].find(x=>x.id===r.id);r.cree=old?.cree||today();
+  save(kind,r);closeForm();$("note").textContent="Enregistré.";
+});
+
+$("tbody").addEventListener("change",e=>{
+  const sel=e.target.closest("select[data-act=statut]");if(!sel)return;
+  const c=L[view],r=data[view].find(x=>x.id===sel.closest("tr").dataset.id);if(!r)return;
+  const n={...r,statut:sel.value};
+  if(sel.value===c.sent[0]&&!r.date)n.date=today();
+  if(sel.value==="Relancé")n.date=today();
+  save(view,n);
+});
+$("tbody").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  const id=b.closest("tr").dataset.id,r=data[view].find(x=>x.id===id);if(!r)return;
+  if(b.dataset.act==="edit")openForm(view,r);
+  if(b.dataset.act==="job"){
+    const j={id:newId(),poste:"",entreprise:r.entreprise,categorie:r.categorie,ville:r.ville,priorite:r.priorite,statut:"À postuler",date:"",courriel:r.courriel,telephone:r.telephone,site:r.site,adresse:r.adresse,personne:r.personne,notes:"",cree:today()};
+    setView("emploi");openForm("emploi",j);editing=null;
+    $("note").textContent="Complète le poste, puis enregistre la candidature.";
+  }
+  if(b.dataset.act==="del"){
+    if(armed===id){armed=null;del(view,id)}
+    else{armed=id;renderList();setTimeout(()=>{if(armed===id){armed=null;renderList()}},4000)}
+  }
+});
+document.addEventListener("click",async e=>{
+  for(const d of document.querySelectorAll("details.mail[open]"))if(!d.contains(e.target))d.open=false;
+  const b=e.target.closest("button.copy");if(!b)return;
+  const v=b.dataset.copy;let ok=false;
+  try{await navigator.clipboard.writeText(v);ok=true}catch(err){
+    const ta=document.createElement("textarea");ta.value=v;document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand("copy")}catch(e2){}ta.remove()}
+  b.textContent=ok?"Adresse copiée !":"Copie impossible : "+v;
+  setTimeout(()=>{b.textContent="Copier l'adresse"},2500);
+});
+["q","fStatut","fDue"].forEach(i=>$(i).addEventListener("input",renderList));
+
+function download(name,text,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+$("expBtn").addEventListener("click",()=>{
+  download("suivi-stage-emploi-"+today()+".json",JSON.stringify({app:"suivi-stage",version:2,exporte:today(),demandes:data.stage,emplois:data.emploi},null,2),"application/json");
+  $("note").textContent="Copie de sauvegarde téléchargée (stages et emplois).";
+});
+const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+$("csvBtn").addEventListener("click",()=>{
+  const c=L[view],cols=c.fields.filter(f=>f.k!=="notes").concat([{k:"notes",l:"Notes"}]);
+  const head=cols.map(f=>(f.k==="date"?c.dateLabel:f.l).replace(" *","")).concat(["Relance"]);
+  const lines=[head,...data[view].map(r=>cols.map(f=>r[f.k]).concat([relance(c,r)]))].map(l=>l.map(csvCell).join(";"));
+  download((view==="emploi"?"emplois-":"stages-")+today()+".csv","\ufeff"+lines.join("\r\n"),"text/csv");
+});
+$("seedBtn").addEventListener("click",()=>{
+  const have=new Set(data.stage.map(r=>r.id));let n=0;
+  for(const r of SEED)if(!have.has(r.id)){data.stage.push({...r});n++}
+  put(L.stage,data.stage);renderAll();
+  $("note").textContent=n?n+" entreprise"+(n>1?"s":"")+" de la liste de départ remise"+(n>1?"s":"")+".":"Toute la liste de départ est déjà là.";
+});
+$("impBtn").addEventListener("click",()=>$("impFile").click());
+$("impFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    const parts={stage:Array.isArray(d)?d:d.demandes,emploi:Array.isArray(d)?[]:d.emplois};
+    if(!Array.isArray(parts.stage)&&!Array.isArray(parts.emploi))throw 0;
+    let n=0;
+    for(const kind of ["stage","emploi"]){
+      const c=L[kind];if(!Array.isArray(parts[kind]))continue;
+      for(const x of parts[kind]){
+        if(!x||typeof x!=="object"||!x.entreprise)continue;
+        const r={id:String(x.id||newId()),cree:String(x.cree||today())};
+        for(const fd of c.fields)r[fd.k]=String(x[fd.k]??"");
+        data[kind]=data[kind].filter(y=>y.id!==r.id);data[kind].push(r);n++;
+      }
+      put(c,data[kind]);
+    }
+    renderAll();
+    $("note").textContent=n+" fiche"+(n>1?"s":"")+" importée"+(n>1?"s":"")+".";
+  }catch(err){$("note").textContent="Ce fichier n'est pas une sauvegarde de Suivi de stage."}
+});
+
+setView(fromHash());
+}
+</script>
+</body>
+</html>
