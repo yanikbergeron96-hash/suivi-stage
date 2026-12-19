@@ -340,8 +340,7 @@ function links(c,r){
       <a href="mailto:${esc(mail)}?subject=${sj}">App de courriel de l'ordinateur</a>
       <button type="button" class="copy" data-copy="${esc(mail)}">Copier l'adresse</button></div></details>`);
     txt.push(esc(mail))}
-  const tel=(r.telephone||"").replace(/[^\d+]/g,"");
-  if(tel.length>=7){out.push(`<a href="tel:${esc(tel.length===10?"+1"+tel:tel)}">Appeler</a>`);txt.push(esc(r.telephone))}
+  if((r.telephone||"").trim())txt.push("Tél. "+esc(r.telephone.trim()));
   if(/^https:\/\//.test(r.offre||""))out.push(`<a href="${esc(r.offre)}" target="_blank" rel="noopener">Offre</a>`);
   if(/^https:\/\//.test(r.site||""))out.push(`<a href="${esc(r.site)}" target="_blank" rel="noopener">Site web</a>`);
   if(r.adresse)out.push(`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.adresse)}" target="_blank" rel="noopener">Itinéraire</a>`);
