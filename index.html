@@ -239,7 +239,22 @@ const SEED=[
 ["Saputo", "Grande entreprise (TI interne)", "Montréal (Saint-Léonard)", "Moyenne", "", "", "https://www.saputo.com/fr-ca/carrieres", "", "", "Siège social dans l'est de Montréal, soutien TI aux usines et aux bureaux. Site Carrières de Saputo."],
 ["SAQ", "Grande entreprise (TI interne)", "Montréal", "Moyenne", "", "", "https://www.saq.com/fr/contenu/a-propos/carriere", "", "", "Siège social et centre de distribution dans l'est, soutien TI aux succursales. Section Stages de leur site Carrières."],
 ["Loto-Québec", "Grande entreprise (TI interne)", "Montréal", "Moyenne", "", "", "https://lotoquebec.com/carrieres", "", "", "Gros service TI, embauche des stagiaires. Site Carrières de Loto-Québec."],
-["Vidéotron / Québecor", "Grande entreprise (TI interne)", "Montréal", "Moyenne", "", "", "https://careers.smartrecruiters.com/videotron", "", "", "Télécom avec soutien TI interne pour des milliers d'employés. Affiche parfois des stages en informatique (par exemple au Centre Vidéotron, à Québec)."]
+["Vidéotron / Québecor", "Grande entreprise (TI interne)", "Montréal", "Moyenne", "", "", "https://careers.smartrecruiters.com/videotron", "", "", "Télécom avec soutien TI interne pour des milliers d'employés. Affiche parfois des stages en informatique (par exemple au Centre Vidéotron, à Québec)."],
+["Groupe ISM", "Infogérance (MSP)", "Joliette", "Haute", "", "450 759-6870", "", "203-974, rue Saint-Louis, Joliette", "", "Services informatiques aux entreprises, partenaire Dell, Lenovo, HP et Microsoft. Le site groupeism.ca semble être le leur : à vérifier. Appeler ou passer au bureau avec son CV."],
+["Fleet Informatique", "Infogérance (MSP)", "Joliette / Berthierville", "Haute", "", "", "", "351, rue Alice, Joliette", "", "Fondée en 2008. Informatique, réseaux, téléphonie IP, sauvegarde, Microsoft 365. Autre boutique au 750 D, rue Notre-Dame, Berthierville. Pas de courriel ni de téléphone trouvé : passer en personne."],
+["Soyez Cloud", "Infogérance (MSP)", "Joliette", "Moyenne", "", "", "https://soyez.cloud", "112, rue Saint-Charles-Borromée Sud, Joliette", "Jean-Sébastien St-Amour (président)", "Soutien TI et infonuagique pour PME, petite équipe. Formulaire de contact sur leur site."],
+["Services UPentreprise", "Infogérance (MSP)", "Joliette", "Moyenne", "", "", "", "207, rue Saint-Pierre Nord, Joliette", "", "Services TI aux entreprises (11 à 25 employés). Pas de contact public trouvé : chercher sur Google ou passer au bureau."],
+["Cloud Connex TI", "Infogérance (MSP)", "Joliette", "Basse", "", "", "", "110, rue Beaudry Nord, Joliette", "", "Services TI. Peu d'information publique : à vérifier."],
+["Solutions IP", "Infogérance (MSP)", "Joliette", "Moyenne", "", "450 960-5030", "", "604, rue de Lanaudière, Joliette", "", "Conseillers en systèmes d'information. Numéro tiré d'un annuaire : à confirmer."],
+["Nanotech Informatique", "Réparation et boutique", "Joliette", "Moyenne", "", "450 760-9090", "", "430, rue Saint-Viateur, Joliette", "", "Boutique et réparation d'ordinateurs. Numéro tiré d'un annuaire : à confirmer."],
+["Groupe Novitec", "Infogérance (MSP)", "Mascouche", "Haute", "", "514 225-6666", "", "", "", "Infogérance et cybersécurité pour PME de la Rive-Nord, téléphonie IP 3CX. Petite équipe (2 à 10)."],
+["Groupe Informatique JSJ", "Infogérance (MSP)", "Mascouche", "Moyenne", "", "", "", "2353, rue de Bayonne, Mascouche", "", "Réseaux, soutien informatique, infonuagique et sauvegarde. Pas de téléphone trouvé."],
+["i2p", "Infogérance (MSP)", "Terrebonne", "Haute", "", "1 844 657-2534", "", "", "", "Plus de 20 ans d'expérience. Soutien informatique aux entreprises, virtualisation, cybersécurité, Microsoft 365."],
+["Provincial Informatique", "Réparation et boutique", "Terrebonne (La Plaine)", "Moyenne", "", "450 961-3280", "https://www.provincialinformatique.com", "1672, chemin Gascon, Terrebonne", "", "Boutique informatique. Coordonnées tirées de ZoomInfo : à confirmer."],
+["La Clé Informatique", "Réparation et boutique", "Repentigny", "Basse", "", "", "", "511, rue Lafontaine, Repentigny", "", "Boutique d'ordinateurs à bas prix. Passer en personne avec son CV."],
+["Centre de services scolaire des Samares", "Centre de services scolaire", "Joliette / Saint-Félix-de-Valois", "Haute", "", "", "", "", "", "Gros besoin en soutien informatique : en 2026, ils ont ouvert une banque de candidatures de techniciens en informatique pour tout leur territoire (Joliette, Rawdon, Lavaltrie, Saint-Lin, etc.). Service des ressources informatiques à Saint-Félix-de-Valois. Offres sur Jobillico."],
+["Bridgestone Canada – Usine de Joliette", "Grande entreprise (TI interne)", "Joliette", "Haute", "", "", "", "Usine de Joliette, Joliette", "", "Grosse usine avec équipe TI interne. A déjà affiché un poste « Stage - Technicien informatique » sur Indeed."],
+["Ville de Joliette", "Municipalité", "Joliette", "Moyenne", "", "", "", "", "", "A déjà affiché un poste de technicien en support informatique. Voir les offres d'emploi sur le site de la Ville."]
 ].map((a,i)=>({id:"depart-"+(i+1),entreprise:a[0],categorie:a[1],ville:a[2],priorite:a[3],statut:"À contacter",date:"",courriel:a[4],telephone:a[5],site:a[6],adresse:a[7],personne:a[8],notes:a[9],cree:""}));
 
 const $=i=>document.getElementById(i);
@@ -519,7 +534,9 @@ $("csvBtn").addEventListener("click",()=>{
 });
 $("seedBtn").addEventListener("click",()=>{
   const have=new Set(data.stage.map(r=>r.id));let n=0;
-  for(const r of SEED)if(!have.has(r.id)){data.stage.push({...r});n++}
+  const nm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  const names=new Set(data.stage.map(r=>nm(r.entreprise)));
+  for(const r of SEED)if(!have.has(r.id)&&!names.has(nm(r.entreprise))){data.stage.push({...r});n++}
   put(L.stage,data.stage);renderAll();
   $("note").textContent=n?n+" entreprise"+(n>1?"s":"")+" de la liste de départ remise"+(n>1?"s":"")+".":"Toute la liste de départ est déjà là.";
 });
