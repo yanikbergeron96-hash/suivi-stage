@@ -385,6 +385,7 @@ const L={
   fields:[{k:"poste",l:"Poste *",req:1,ph:"Technicien en soutien informatique"},{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats"},{k:"offre",l:"Lien de l'offre",ph:"jobillico.com/…"},{k:"limite",l:"Date limite pour postuler",t:"date"},{k:"salaire",l:"Salaire ou taux horaire",ph:"25 $ / h"},...common,{k:"notes",l:"Notes",t:"area",ph:"Ce qu'ils demandent, horaire, avantages…"},{k:"prepQ",l:"Entrevue : questions à poser et points à préparer",t:"area",ph:"Ex. : Quels outils utilisez-vous (billets, Active Directory) ? Comment se passe une journée type ? Qui serait mon superviseur ?"},{k:"prepNotes",l:"Entrevue : notes après la rencontre",t:"area",ph:"Ex. : rencontré Mme X, réponse d'ici vendredi, ils utilisent Intune…"}]}
 };
 const relance=(c,r)=>(isDate(r.date)&&c.sent.includes(r.statut))?addDays(r.date,7):"";
+const UA=navigator.userAgent,IOS=/iphone|ipad|ipod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),ANDROID=/android/i.test(UA);
 const PK="suivi-profil-v1";
 function prof(){try{const v=JSON.parse(localStorage.getItem(PK)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
 const PF=["nom","programme","ecole","dates","heures","tel","courriel","parcours","forces"];
@@ -497,10 +498,19 @@ function menuInner(kind,r,key){
   const hint=miss.length?`<div class="hint">Il manque dans ton profil : ${esc(miss.join(", "))}. Le message aura des [crochets] à ces endroits.</div><button type="button" id="bannerProf">Compléter mon profil</button>`:"";
   const copyMsg=`<button type="button" class="copy" data-label="Copier le message" data-copy="${esc("Objet : "+m.s+"\n\n"+m.b)}">Copier le message</button>`;
   if(!ok)return pick+copyMsg+`<div class="hint">Pas de courriel pour cette entreprise : copie le message pour leur formulaire ou LinkedIn.</div>`+hint;
-  return pick+`<a href="https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}" target="_blank" rel="noopener">Ouvrir dans Gmail</a>
+  const mailto=`mailto:${esc(mail)}?subject=${su}&body=${bo}`;
+  let opts;
+  if(IOS)opts=`<a href="ms-outlook://compose?to=${to}&subject=${su}&body=${bo}">Ouvrir dans l'app Outlook</a>
+      <a href="googlegmail:///co?to=${to}&subject=${su}&body=${bo}">Ouvrir dans l'app Gmail</a>
+      <a href="${mailto}">Ouvrir dans l'app Mail de l'iPhone</a>`;
+  else if(ANDROID)opts=`<a href="${mailto}">Choisir une app de courriel (Outlook, Gmail…)</a>
+      <a href="ms-outlook://compose?to=${to}&subject=${su}&body=${bo}">Ouvrir dans l'app Outlook</a>`;
+  else opts=`<a href="https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}" target="_blank" rel="noopener">Ouvrir dans Gmail</a>
       <a href="https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${bo}" target="_blank" rel="noopener">Ouvrir dans Outlook / Hotmail</a>
-      <a href="mailto:${esc(mail)}?subject=${su}&body=${bo}">App de courriel de l'ordinateur</a>
-      ${copyMsg}<button type="button" class="copy" data-label="Copier l'adresse" data-copy="${esc(mail)}">Copier l'adresse</button>${hint}`;
+      <a href="${mailto}">App de courriel de l'ordinateur</a>`;
+  const mob=IOS||ANDROID?`<div class="hint">Si l'app s'ouvre sans le message, utilise « Copier le message » et colle-le.</div>`:"";
+  return pick+opts+`
+      ${copyMsg}<button type="button" class="copy" data-label="Copier l'adresse" data-copy="${esc(mail)}">Copier l'adresse</button>${mob}${hint}`;
 }
 function links(c,r){
   const out=[],txt=[],kind=c===L.emploi?"emploi":"stage";
@@ -847,7 +857,7 @@ setView(fromHash());profLabel();
 // ---- Application installable (PWA) ----
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 {
-  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+  const ios=IOS,android=ANDROID;
   const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   let deferred=null;
   const btn=$("installBtn");
