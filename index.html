@@ -93,7 +93,7 @@ textarea{min-height:80px;resize:vertical}
   <div class="wrap">
     <h2>Installer l'application sur ton téléphone</h2>
     <div id="installSteps"></div>
-    <p class="inote">Important : sur iPhone, l'application installée garde ses données à part de Safari. Si tu as déjà commencé ta liste dans le navigateur, clique d'abord sur « Exporter (sauvegarde) », puis, dans l'application installée, sur « Importer » et « C'est ma sauvegarde ». Le téléphone et l'ordinateur ne se synchronisent pas tout seuls : utilise la même méthode pour passer de l'un à l'autre.</p>
+    <p class="inote">Important : sur iPhone, l'application installée garde ses données à part de Safari. Si tu as déjà commencé ta liste dans le navigateur, clique d'abord sur « Sauvegarder mes données », puis, dans l'application installée, sur « Ouvrir une sauvegarde ou une liste » et « C'est ma sauvegarde ». Le téléphone et l'ordinateur ne se synchronisent pas tout seuls : utilise la même méthode pour passer de l'un à l'autre.</p>
     <button class="btn" type="button" id="installClose">Fermer</button>
   </div>
 </section>
@@ -159,7 +159,12 @@ td select{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
 .pager button:disabled{opacity:.4;cursor:default}
 .pager .info{font-size:14px;color:var(--soft);margin-inline-end:8px}
 .pager .gap{color:var(--soft);padding:0 2px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-bottom:24px}
+.tgroup{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px;align-content:start;margin:0;min-width:0}
+.tgroup legend{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--soft);padding:0 6px}
+.tgroup .btn{display:grid;gap:3px;text-align:start;padding:10px 14px;min-height:64px;width:100%}
+.tgroup .btn span{font-weight:400;font-size:14px;opacity:.85}
+.tgroup .btn[hidden]{display:none}
 footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
 #banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--acc);color:var(--accink);border-radius:8px;padding:12px 16px;margin-bottom:12px;font-weight:500}
 #banner .btn{min-height:38px;border-color:var(--accink);background:transparent;color:var(--accink)}
@@ -291,13 +296,17 @@ tr.more td{background:var(--bg);padding:14px 16px}
     <button class="btn" type="button" id="impCancel">Annuler</button>
   </section>
   <div class="tools">
-    <button class="btn" type="button" id="expBtn">Exporter (sauvegarde)</button>
-    <button class="btn" type="button" id="impBtn">Importer</button>
-    <button class="btn" type="button" id="csvBtn">Fichier Excel (CSV)</button>
-    <button class="btn" type="button" id="seedBtn">Remettre la liste de départ</button>
+    <fieldset class="tgroup"><legend>⬇ Sortir mes données</legend>
+      <button class="btn" type="button" id="expBtn" title="Télécharge un fichier de sauvegarde avec ton profil, tes stages et tes emplois. Garde-le pour le rouvrir plus tard ou sur un autre appareil.">Sauvegarder mes données<span>Télécharge une copie de tout : profil, stages et emplois.</span></button>
+      <button class="btn" type="button" id="csvBtn" title="Crée un tableau de l'onglet ouvert, à ouvrir dans Excel. Ce fichier sert à consulter ou imprimer, pas à importer.">Télécharger pour Excel<span>Crée un tableau de cet onglet à ouvrir dans Excel. Ne sert pas à importer.</span></button>
+    </fieldset>
+    <fieldset class="tgroup"><legend>⬆ Ajouter des données</legend>
+      <button class="btn" type="button" id="impBtn" title="Choisis un fichier : ta sauvegarde pour tout récupérer, ou une liste d'entreprises (CSV) pour en ajouter.">Ouvrir une sauvegarde ou une liste<span>Récupère ta sauvegarde, ou ajoute des entreprises d'un fichier.</span></button>
+      <button class="btn" type="button" id="seedBtn" title="Remet seulement les entreprises de la liste de départ que tu as supprimées. Tes fiches, statuts et notes ne changent pas.">Récupérer les entreprises supprimées<span>Remet les entreprises de départ que tu as effacées. Tes fiches restent.</span></button>
+    </fieldset>
     <input type="file" id="impFile" accept=".json,.csv,application/json,text/csv" hidden>
   </div>
-  <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Exporter » de temps en temps pour garder une copie de sauvegarde, et « Importer » pour la récupérer sur un autre ordinateur ou pour ajouter une liste d'entreprises en CSV. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire. Tu connais une entreprise qui prend des stagiaires, ou une info est fausse ? Ouvre « Détails » sur la fiche et utilise « Proposer cette entreprise » ou « Signaler une info à corriger ». La liste s'améliore pour tout le monde.<br><br>Créée par Yanik Bergeron, élève du DEP en soutien informatique au CFP des Riverains. © 2026 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">Licence CC BY-NC 4.0</a> : utilisation et modification libres avec crédit à l'auteur, sans utilisation commerciale.</footer>
+  <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Sauvegarder mes données » de temps en temps pour garder une copie, et « Ouvrir une sauvegarde ou une liste » pour la récupérer sur un autre ordinateur ou pour ajouter une liste d'entreprises en CSV. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire. Tu connais une entreprise qui prend des stagiaires, ou une info est fausse ? Ouvre « Détails » sur la fiche et utilise « Proposer cette entreprise » ou « Signaler une info à corriger ». La liste s'améliore pour tout le monde.<br><br>Créée par Yanik Bergeron, élève du DEP en soutien informatique au CFP des Riverains. © 2026 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">Licence CC BY-NC 4.0</a> : utilisation et modification libres avec crédit à l'auteur, sans utilisation commerciale.</footer>
 </main>
 
 <script>
@@ -597,7 +606,7 @@ function renderList(){
       <td><div class="links">${rel&&rel<=t?`<button class="mini warn" data-act="relance" type="button">Relance faite</button>`:""}<button class="mini" data-act="more" type="button" aria-expanded="${openMore.has(r.id)}">Détails${Array.isArray(r.journal)&&r.journal.length?" ("+r.journal.length+")":""}</button><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini${armedJob===r.id?" warn":""}" data-act="job" type="button">${armedJob===r.id?"Ajouter quand même ?":"Ajouter aux Emplois"}</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
     </tr>${openMore.has(r.id)?`<tr class="more" data-id="${esc(r.id)}"><td colspan="6">${morePanel(c,r)}</td></tr>`:""}`}).join("");
   const e=$("empty");
-  if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Ajouter aux Emplois » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Remettre la liste de départ »."}
+  if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Ajouter aux Emplois » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Récupérer les entreprises supprimées »."}
   else if(!list.length){e.hidden=false;e.textContent="Rien ne correspond à ces filtres."}
   else e.hidden=true;
 }

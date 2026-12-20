@@ -65,7 +65,7 @@ Choisis bien **CSV UTF-8**, sinon les accents (é, è, à) deviennent illisibles
 - les **nouvelles entreprises** sont ajoutées automatiquement à leur liste ;
 - les **cases vides** (courriel, téléphone, site…) se remplissent avec les nouvelles informations ;
 - leurs **statuts, notes, historiques et modifications ne sont jamais touchés** ;
-- une entreprise qu'un élève **a supprimée ne revient pas** d'elle-même. Il peut la récupérer avec « Remettre la liste de départ ».
+- une entreprise qu'un élève **a supprimée ne revient pas** d'elle-même. Il peut la récupérer avec « Récupérer les entreprises supprimées ».
 
 **Retirer une entreprise** (fermée, refuse les stagiaires) : supprime sa ligne. Les nouveaux élèves ne la recevront plus. Ceux qui l'ont déjà la gardent, puisque c'est leur copie.
 
@@ -126,7 +126,7 @@ L'idéal est une adresse réservée à l'application, comme une boîte Gmail cr�
 ## Données et vie privée
 
 - Tout ce que l'élève entre (profil, statuts, notes, historique) reste **dans son navigateur, sur son appareil**. Rien n'est envoyé sur GitHub ni ailleurs.
-- Le téléphone et l'ordinateur ne se synchronisent pas. Pour passer de l'un à l'autre : **Exporter (sauvegarde)** sur un appareil, puis **Importer → « C'est ma sauvegarde »** sur l'autre.
+- Le téléphone et l'ordinateur ne se synchronisent pas. Pour passer de l'un à l'autre : **Sauvegarder mes données** sur un appareil, puis **Ouvrir une sauvegarde ou une liste → « C'est ma sauvegarde »** sur l'autre.
 - Le fichier de sauvegarde contient le profil et toutes les fiches de l'élève. On ne l'envoie à personne. Pour partager une liste d'entreprises entre élèves, l'autre personne choisit **« C'est le fichier de quelqu'un d'autre »** : seules les entreprises sont ajoutées, sans les notes ni le profil.
 
 ---
