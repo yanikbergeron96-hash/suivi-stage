@@ -194,9 +194,9 @@ footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
     <button class="btn" type="button" id="impBtn">Importer</button>
     <button class="btn" type="button" id="csvBtn">Fichier Excel (CSV)</button>
     <button class="btn" type="button" id="seedBtn">Remettre la liste de départ</button>
-    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <input type="file" id="impFile" accept=".json,.csv,application/json,text/csv" hidden>
   </div>
-  <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Exporter » de temps en temps pour garder une copie de sauvegarde, et « Importer » pour la récupérer sur un autre ordinateur. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire.</footer>
+  <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Exporter » de temps en temps pour garder une copie de sauvegarde, et « Importer » pour la récupérer sur un autre ordinateur ou pour ajouter une liste d'entreprises en CSV. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire.</footer>
 </main>
 
 <script>
@@ -526,8 +526,10 @@ $("seedBtn").addEventListener("click",()=>{
 $("impBtn").addEventListener("click",()=>$("impFile").click());
 $("impFile").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
+  const txt=await f.text();
+  if(/\.csv$/i.test(f.name)||!/^\s*[\[{]/.test(txt.replace(/^\ufeff/,""))){importCSV(txt);return}
   try{
-    const d=JSON.parse(await f.text());
+    const d=JSON.parse(txt);
     const parts={stage:Array.isArray(d)?d:d.demandes,emploi:Array.isArray(d)?[]:d.emplois};
     if(!Array.isArray(parts.stage)&&!Array.isArray(parts.emploi))throw 0;
     let n=0;
@@ -546,6 +548,54 @@ $("impFile").addEventListener("change",async e=>{
   }catch(err){$("note").textContent="Ce fichier n'est pas une sauvegarde de Suivi de stage."}
 });
 
+
+// ---- Import CSV (Excel, Google Sheets ou fichier exporté par l'application) ----
+function parseCSV(s){
+  s=s.replace(/^\ufeff/,"");
+  const first=s.split(/\r?\n/)[0]||"";
+  const sep=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?";":(first.includes("\t")?"\t":",");
+  const rows=[];let row=[],cell="",q=false;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(q){if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===sep){row.push(cell);cell=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&s[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}
+    else cell+=ch;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[*:]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+function importCSV(txt){
+  const c=L[view==="emploi"?"emploi":"stage"],kind=view==="emploi"?"emploi":"stage";
+  const rows=parseCSV(txt);
+  if(rows.length<2){$("note").textContent="Le fichier CSV est vide ou n'a pas de ligne d'en-tête.";return}
+  const alias={"entreprise":"entreprise","compagnie":"entreprise","nom":"entreprise","organisme":"entreprise","categorie":"categorie","type":"categorie","ville":"ville","priorite":"priorite","statut":"statut","date":"date","date de contact":"date","date de candidature":"date","date d'envoi":"date","courriel":"courriel","email":"courriel","e-mail":"courriel","telephone":"telephone","tel":"telephone","tel.":"telephone","site":"site","site web":"site","adresse":"adresse","personne-ressource":"personne","personne ressource":"personne","contact":"personne","notes":"notes","note":"notes","poste":"poste","lien de l'offre":"offre","offre":"offre","date limite":"limite","salaire":"salaire"};
+  for(const fd of c.fields)if(fd.l)alias[norm(fd.l)]=fd.k;
+  const keys=rows[0].map(h=>alias[norm(h)]||null);
+  if(!keys.includes("entreprise")){$("note").textContent="Il faut une colonne « Entreprise » dans le fichier CSV.";return}
+  const have=new Set(data[kind].map(r=>norm(r.entreprise)+"|"+norm(r.poste||"")));
+  let n=0,dup=0;
+  for(const line of rows.slice(1)){
+    const x={};keys.forEach((k,i)=>{if(k&&line[i]!=null&&String(line[i]).trim()!=="")x[k]=String(line[i]).trim()});
+    if(!x.entreprise)continue;
+    if(kind==="emploi"&&!x.poste)x.poste="Technicien en soutien informatique";
+    const sig=norm(x.entreprise)+"|"+norm(x.poste||"");
+    if(have.has(sig)){dup++;continue}
+    const r={id:newId(),cree:today()};
+    for(const fd of c.fields)r[fd.k]=x[fd.k]||"";
+    if(!c.statuts.includes(r.statut))r.statut=c.statuts[0];
+    if(r.priorite&&!PR.includes(r.priorite)){const p=PR.find(v=>norm(v)===norm(r.priorite));r.priorite=p||""}
+    for(const dk of ["date","etape","limite"])if(r[dk]!==undefined&&r[dk]){
+      const m=r[dk].match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)r[dk]=m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+      if(!isDate(r[dk]))r[dk]="";
+    }
+    data[kind].push(r);have.add(sig);n++;
+  }
+  put(c,data[kind]);renderAll();
+  $("note").textContent=n+" entreprise"+(n>1?"s":"")+" ajoutée"+(n>1?"s":"")+" à l'onglet "+c.nom+(dup?" ("+dup+" déjà dans ta liste, pas recopiée"+(dup>1?"s":"")+")":"")+".";
+}
 setView(fromHash());
 }
 </script>
