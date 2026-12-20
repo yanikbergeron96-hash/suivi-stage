@@ -92,6 +92,8 @@ textarea{min-height:80px;resize:vertical}
       <label>Durée du stage<input id="p-heures" placeholder="200 heures"></label>
       <label>Ton téléphone<input id="p-tel" type="tel" autocomplete="tel" placeholder="514 555-1234"></label>
       <label>Ton courriel<input id="p-courriel" type="email" autocomplete="email" placeholder="toi@gmail.com"></label>
+      <label class="wide">Ton parcours en une ou deux phrases (optionnel)<textarea id="p-parcours" placeholder="Ex. : Après 11 ans en cuisine, dont plusieurs comme sous-chef, j'ai appris à garder mon calme quand ça presse et à régler les problèmes rapidement. Je veux mettre ça au service des utilisateurs."></textarea></label>
+      <label class="wide">Ce que tu sais faire (optionnel)<textarea id="p-forces" placeholder="Ex. : soutien aux utilisateurs, installation de postes Windows, Active Directory, réseau de base, monitoring avec Nagios…"></textarea></label>
     </div>
     <div class="actions">
       <button class="btn main" type="submit">Enregistrer mon profil</button>
@@ -345,7 +347,7 @@ const L={
 const relance=(c,r)=>(isDate(r.date)&&c.sent.includes(r.statut))?addDays(r.date,7):"";
 const PK="suivi-profil-v1";
 function prof(){try{const v=JSON.parse(localStorage.getItem(PK)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
-const PF=["nom","programme","ecole","dates","heures","tel","courriel"];
+const PF=["nom","programme","ecole","dates","heures","tel","courriel","parcours","forces"];
 const logJ=(r,txt,d)=>{r.journal=[...(Array.isArray(r.journal)?r.journal:[]),{d:d||today(),t:txt}]};
 const dLong=s=>parse(s).toLocaleDateString("fr-CA",{day:"numeric",month:"long"});
 const TPL={stage:[["demande","Demande de stage"],["relance","Relance"],["merci","Merci après l'entrevue"]],emploi:[["cand","Candidature"],["relance","Relance"],["merci","Merci après l'entrevue"]]};
@@ -360,7 +362,8 @@ function msg(kind,key,r){
   const etudes=prog+(ecole?" ("+ecole+")":"");
   const quand=isDate(r.date)&&L[kind].sent[0]===r.statut?" le "+dLong(r.date):"";
   const rdv=isDate(r.etape)&&r.etape<=today()?" du "+dLong(r.etape):"";
-  const comp="Je peux aider avec le soutien aux utilisateurs, l'installation et la configuration des postes, ainsi que le dépannage du matériel et des logiciels. J'apprends vite et j'aime régler des problèmes concrets.";
+  const forces=g("forces").replace(/[.\s]+$/,""),parcours=g("parcours");
+  const comp=[parcours,forces?"Je peux notamment vous aider avec : "+forces+".":(parcours?"":"Je peux aider avec le soutien aux utilisateurs, l'installation et la configuration des postes, ainsi que le dépannage du matériel et des logiciels. J'apprends vite et j'aime régler des problèmes concrets.")].filter(Boolean).join("\n\n");
   const signe=g("nom")?" – "+g("nom"):"";
   let s,b;
   if(key==="demande"){s="Demande de stage en soutien informatique"+signe;
@@ -444,7 +447,7 @@ function menuInner(kind,r,key){
   const mail=(r.courriel||"").trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail),m=msg(kind,key,r);
   const su=encodeURIComponent(m.s),bo=encodeURIComponent(m.b),to=encodeURIComponent(mail);
   const pick=`<label class="tplpick">Message à écrire<select data-act="tpl" data-id="${esc(r.id)}">${TPL[kind].map(([k,l])=>`<option value="${k}"${k===key?" selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
-  const hint=prof().nom?"":`<div class="hint">Remplis « Mon profil » (en haut) pour que ton nom et tes infos s'ajoutent tout seuls.</div>`;
+  const hint=prof().nom?"":`<button type="button" id="bannerProf">Remplir mon profil (ton nom et tes infos)</button>`;
   const copyMsg=`<button type="button" class="copy" data-label="Copier le message" data-copy="${esc("Objet : "+m.s+"\n\n"+m.b)}">Copier le message</button>`;
   if(!ok)return pick+copyMsg+`<div class="hint">Pas de courriel pour cette entreprise : copie le message pour leur formulaire ou LinkedIn.</div>`+hint;
   return pick+`<a href="https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}" target="_blank" rel="noopener">Ouvrir dans Gmail</a>
@@ -498,6 +501,7 @@ function banner(){
   const parts=[];
   if(due)parts.push(due+(due>1?" relances à faire aujourd'hui":" relance à faire aujourd'hui"));
   for(const r of iv)parts.push((r.etapeTxt||"Prochaine étape")+" "+(r.etape===t?"aujourd'hui":"demain")+" : "+(r.entreprise||""));
+  if(!prof().nom){b.hidden=false;b.innerHTML=`<span>Commence par remplir ton profil : ton nom et tes infos s'ajouteront tout seuls dans tes courriels.${parts.length?" · "+parts.map(esc).join(" · "):""}</span><button class="btn" type="button" id="bannerProf">Remplir mon profil</button>${due?`<button class="btn" type="button" id="bannerBtn">${$("fDue").checked?"Tout afficher":"Voir les relances"}</button>`:""}`;return}
   if(!parts.length){b.hidden=true;return}
   b.hidden=false;
   b.innerHTML=`<span>${parts.map(esc).join(" · ")}</span>${due?`<button class="btn" type="button" id="bannerBtn">${$("fDue").checked?"Tout afficher":"Voir les relances"}</button>`:""}`;
@@ -599,11 +603,12 @@ function openForm(kind,r){
 }
 function closeForm(){$("formBox").classList.remove("open");editing=null;editKind=null}
 $("addBtn").addEventListener("click",()=>openForm(view,null));
-function openProf(){const p=prof();for(const k of PF)$("p-"+k).value=p[k]||"";$("profBox").classList.add("open");$("p-nom").focus();$("profBox").scrollIntoView({block:"start"})}
+function profLabel(){$("profBtn").textContent=prof().nom?"Mon profil ✓":"Mon profil"}
+function openProf(){for(const d of document.querySelectorAll("details.mail[open]"))d.open=false;const p=prof();for(const k of PF)$("p-"+k).value=p[k]||"";$("profBox").classList.add("open");$("p-nom").focus();$("profBox").scrollIntoView({block:"start"})}
 $("profBtn").addEventListener("click",()=>{$("profBox").classList.contains("open")?$("profBox").classList.remove("open"):openProf()});
 $("profCancel").addEventListener("click",()=>$("profBox").classList.remove("open"));
 $("profForm").addEventListener("submit",e=>{e.preventDefault();const p={};for(const k of PF)p[k]=$("p-"+k).value.trim();
-  try{localStorage.setItem(PK,JSON.stringify(p))}catch(err){}$("profBox").classList.remove("open");renderAll();$("note").textContent="Profil enregistré. Tes courriels se remplissent maintenant avec tes infos."});
+  try{localStorage.setItem(PK,JSON.stringify(p))}catch(err){}$("profBox").classList.remove("open");profLabel();renderAll();$("note").textContent="Profil enregistré. Tes courriels se remplissent maintenant avec tes infos."});
 $("cancelBtn").addEventListener("click",closeForm);
 const fixUrl=u=>{u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u.replace(/^http:\/\//i,"https://")};
 $("form").addEventListener("submit",e=>{
@@ -653,7 +658,7 @@ $("tbody").addEventListener("click",e=>{
   }
 });
 $("tbody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-j=t]")){e.preventDefault();e.target.closest("tr").querySelector("[data-act=jadd]").click()}});
-document.addEventListener("click",e=>{if(e.target.id==="bannerBtn"){$("fDue").checked=!$("fDue").checked;renderAll()}});
+document.addEventListener("click",e=>{if(e.target.id==="bannerBtn"){$("fDue").checked=!$("fDue").checked;renderAll()}if(e.target.id==="bannerProf")openProf()});
 document.addEventListener("click",async e=>{
   for(const d of document.querySelectorAll("details.mail[open]"))if(!d.contains(e.target))d.open=false;
   const b=e.target.closest("button.copy");if(!b)return;
@@ -766,7 +771,7 @@ function importCSV(txt){
   put(c,data[kind]);renderAll();
   $("note").textContent=n+" entreprise"+(n>1?"s":"")+" ajoutée"+(n>1?"s":"")+" à l'onglet "+c.nom+(dup?" ("+dup+" déjà dans ta liste, pas recopiée"+(dup>1?"s":"")+")":"")+".";
 }
-setView(fromHash());
+setView(fromHash());profLabel();
 }
 </script>
 </body>
