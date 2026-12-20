@@ -43,9 +43,9 @@ header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
     <div class="top">
       <div>
         <h1>Suivi de stage et d'emploi</h1>
-        <p>Tes demandes, tes candidatures, tes relances et tes entrevues au même endroit. Inclut une liste de départ de 38 milieux de stage à Montréal, à Laval et sur la Rive-Nord.</p>
+        <p>Tes demandes, tes candidatures, tes relances et tes entrevues au même endroit. Inclut une liste de départ de 53 milieux de stage à Montréal, à Laval et sur la Rive-Nord.</p>
       </div>
-      <button class="btn main" id="addBtn" type="button">+ Ajouter</button>
+      <div class="links"><button class="btn" id="profBtn" type="button">Mon profil</button><button class="btn main" id="addBtn" type="button">+ Ajouter</button></div>
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-stage" data-v="stage" type="button">Stages</button>
@@ -77,6 +77,26 @@ textarea{min-height:80px;resize:vertical}
       <span id="formErr" role="alert"></span>
     </div>
     <datalist id="cats"><option>Infogérance (MSP)</option><option>Réparation et boutique</option><option>Centre de services scolaire</option><option>Cégep</option><option>Santé</option><option>Municipalité</option><option>Grande entreprise (TI interne)</option><option>Événementiel et audiovisuel</option></datalist>
+  </form>
+</section>
+
+<section id="profBox">
+  <form class="wrap" id="profForm" autocomplete="on">
+    <h2>Mon profil</h2>
+    <p>Remplis ces informations une seule fois. Elles servent à écrire les courriels automatiquement (demande, relance, remerciement). Elles restent dans ce navigateur.</p>
+    <div class="grid">
+      <label>Ton nom complet<input id="p-nom" autocomplete="name" placeholder="Prénom Nom"></label>
+      <label>Ton programme<input id="p-programme" placeholder="DEP en soutien informatique"></label>
+      <label>Ton école<input id="p-ecole" placeholder="CFP des Riverains"></label>
+      <label>Dates du stage<input id="p-dates" placeholder="du 9 mars au 21 avril 2027"></label>
+      <label>Durée du stage<input id="p-heures" placeholder="200 heures"></label>
+      <label>Ton téléphone<input id="p-tel" type="tel" autocomplete="tel" placeholder="514 555-1234"></label>
+      <label>Ton courriel<input id="p-courriel" type="email" autocomplete="email" placeholder="toi@gmail.com"></label>
+    </div>
+    <div class="actions">
+      <button class="btn main" type="submit">Enregistrer mon profil</button>
+      <button class="btn" type="button" id="profCancel">Fermer</button>
+    </div>
   </form>
 </section>
 
@@ -114,15 +134,46 @@ td select{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
 .empty{padding:40px 16px;text-align:center;color:var(--soft)}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
 footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
+#banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--acc);color:var(--accink);border-radius:8px;padding:12px 16px;margin-bottom:12px;font-weight:500}
+#banner .btn{min-height:38px;border-color:var(--accink);background:transparent;color:var(--accink)}
+#banner span{flex:1 1 240px}
+.mail .tplpick{display:grid;gap:4px;padding:6px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--soft)}
+.mail .tplpick select{min-height:40px;font-size:15px;width:100%}
+.mail .hint{font-size:13px;color:var(--soft);padding:6px 12px 8px;max-width:260px}
+.mail .menu{min-width:260px}
+tr.more td{background:var(--bg);padding:14px 16px}
+.stack tr.more td{padding-inline-start:16px}
+.stack tr.more td::before{display:none}
+.morebox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px}
+.morebox h4{margin:0 0 8px;font-size:15px}
+.jl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.jl li{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:start;font-size:14px}
+.jl .when{color:var(--soft)}
+.jl button{border:0;background:none;color:var(--soft);min-height:28px;padding:0 6px}
+.jl button:hover{color:var(--acc)}
+.jadd{display:flex;flex-wrap:wrap;gap:8px}
+.jadd input[type=text]{flex:1 1 180px;width:auto}
+.jadd input[type=date]{width:auto;flex:0 0 auto}
+.prep{white-space:pre-wrap;font-size:14px;margin:0 0 10px}
+.prep.muted{color:var(--soft)}
+.qlist{font-size:14px;margin:6px 0 0;padding-inline-start:20px}
+.morebox details summary{cursor:pointer;font-size:14px;color:var(--blue);min-height:32px;display:flex;align-items:center}
+#profBox{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:22px 0}
+#profBox.open{display:block}
+#profBox h2{font-size:24px;margin-bottom:6px}
+#profBox p{margin:0 0 14px;color:var(--soft);font-size:14px;max-width:75ch}
 </style>
 <main class="wrap">
   <div class="stats" id="stats"></div>
   <div id="note">Chargement…</div>
+  <div id="banner" role="status" hidden></div>
 
   <section id="listView">
     <div class="bar">
       <input type="search" id="q" placeholder="Chercher une entreprise, une ville, un poste…" aria-label="Chercher">
       <select id="fStatut" aria-label="Filtrer par statut"></select>
+      <select id="fVille" aria-label="Filtrer par ville"></select>
+      <select id="fCat" aria-label="Filtrer par catégorie"></select>
       <label class="chk"><input type="checkbox" id="fDue"> Relances dues</label>
     </div>
     <div class="sheet">
@@ -286,12 +337,45 @@ const common=[
 const L={
  stage:{key:"suivi-stage-v1",nom:"Stages",un:"demande de stage",statuts:["À contacter","Envoyé","Relancé","Entrevue","Accepté","Refusé"],sent:["Envoyé","Relancé"],envoiTxt:"Envoyé",dateLabel:"Date de contact",
   sujet:"Demande de stage en soutien informatique",
-  fields:[{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats",ph:"Infogérance, école, santé…"},...common,{k:"notes",l:"Notes",t:"area",ph:"Numéro de demande, ce qu'ils demandent, date limite…"}]},
+  fields:[{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats",ph:"Infogérance, école, santé…"},...common,{k:"notes",l:"Notes",t:"area",ph:"Numéro de demande, ce qu'ils demandent, date limite…"},{k:"prepQ",l:"Entrevue : questions à poser et points à préparer",t:"area",ph:"Ex. : Quels outils utilisez-vous (billets, Active Directory) ? Comment se passe une journée type ? Qui serait mon superviseur ?"},{k:"prepNotes",l:"Entrevue : notes après la rencontre",t:"area",ph:"Ex. : rencontré Mme X, réponse d'ici vendredi, ils utilisent Intune…"}]},
  emploi:{key:"suivi-emploi-v1",nom:"Emplois",un:"candidature",statuts:["À postuler","Postulé","Relancé","Entrevue","Offre reçue","Accepté","Refusé"],sent:["Postulé","Relancé"],envoiTxt:"Postulé",dateLabel:"Date de candidature",
   sujet:"Candidature : technicien en soutien informatique",
-  fields:[{k:"poste",l:"Poste *",req:1,ph:"Technicien en soutien informatique"},{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats"},{k:"offre",l:"Lien de l'offre",ph:"jobillico.com/…"},{k:"limite",l:"Date limite pour postuler",t:"date"},{k:"salaire",l:"Salaire ou taux horaire",ph:"25 $ / h"},...common,{k:"notes",l:"Notes",t:"area",ph:"Ce qu'ils demandent, horaire, avantages…"}]}
+  fields:[{k:"poste",l:"Poste *",req:1,ph:"Technicien en soutien informatique"},{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats"},{k:"offre",l:"Lien de l'offre",ph:"jobillico.com/…"},{k:"limite",l:"Date limite pour postuler",t:"date"},{k:"salaire",l:"Salaire ou taux horaire",ph:"25 $ / h"},...common,{k:"notes",l:"Notes",t:"area",ph:"Ce qu'ils demandent, horaire, avantages…"},{k:"prepQ",l:"Entrevue : questions à poser et points à préparer",t:"area",ph:"Ex. : Quels outils utilisez-vous (billets, Active Directory) ? Comment se passe une journée type ? Qui serait mon superviseur ?"},{k:"prepNotes",l:"Entrevue : notes après la rencontre",t:"area",ph:"Ex. : rencontré Mme X, réponse d'ici vendredi, ils utilisent Intune…"}]}
 };
 const relance=(c,r)=>(isDate(r.date)&&c.sent.includes(r.statut))?addDays(r.date,7):"";
+const PK="suivi-profil-v1";
+function prof(){try{const v=JSON.parse(localStorage.getItem(PK)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+const PF=["nom","programme","ecole","dates","heures","tel","courriel"];
+const logJ=(r,txt,d)=>{r.journal=[...(Array.isArray(r.journal)?r.journal:[]),{d:d||today(),t:txt}]};
+const dLong=s=>parse(s).toLocaleDateString("fr-CA",{day:"numeric",month:"long"});
+const TPL={stage:[["demande","Demande de stage"],["relance","Relance"],["merci","Merci après l'entrevue"]],emploi:[["cand","Candidature"],["relance","Relance"],["merci","Merci après l'entrevue"]]};
+function defTpl(kind,r){if(r.statut==="Entrevue")return"merci";if(L[kind].sent.includes(r.statut))return"relance";return kind==="emploi"?"cand":"demande"}
+function msg(kind,key,r){
+  const p=prof(),g=k=>String(p[k]||"").trim();
+  const nom=g("nom")||"[Ton nom]",prog=g("programme")||"[ton programme]",ecole=g("ecole"),dates=g("dates")||"[dates du stage]",heures=g("heures");
+  const ent=r.entreprise||"votre entreprise",poste=(r.poste||"technicien en soutien informatique").trim();
+  const sig=[nom,g("tel"),g("courriel")].filter(Boolean).join("\n");
+  const qui=String(r.personne||"").replace(/\s*\(.*\)\s*$/,"").trim();
+  const salut="Bonjour"+(qui?" "+qui:"")+",";
+  const etudes=prog+(ecole?" ("+ecole+")":"");
+  const quand=isDate(r.date)&&L[kind].sent[0]===r.statut?" le "+dLong(r.date):"";
+  const rdv=isDate(r.etape)&&r.etape<=today()?" du "+dLong(r.etape):"";
+  const comp="Je peux aider avec le soutien aux utilisateurs, l'installation et la configuration des postes, ainsi que le dépannage du matériel et des logiciels. J'apprends vite et j'aime régler des problèmes concrets.";
+  const signe=g("nom")?" – "+g("nom"):"";
+  let s,b;
+  if(key==="demande"){s="Demande de stage en soutien informatique"+signe;
+    b=`${salut}\n\nJe suis aux études en ${etudes}. Je dois faire un stage ${dates}${heures?" ("+heures+")":""} et j'aimerais beaucoup le faire chez ${ent}.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. Est-ce qu'on pourrait en discuter, par téléphone ou en personne ?\n\nMerci de votre temps,\n\n${sig}`}
+  else if(key==="cand"){s="Candidature : "+poste+signe;
+    b=`${salut}\n\nJe vous écris pour poser ma candidature au poste de ${poste} chez ${ent}. J'ai fait mon ${etudes}, avec un stage en milieu de travail.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. J'aimerais beaucoup vous rencontrer pour en discuter.\n\nMerci de votre temps,\n\n${sig}`}
+  else if(key==="relance"){s=(kind==="emploi"?"Suivi de ma candidature : "+poste:"Suivi de ma demande de stage")+signe;
+    b=kind==="emploi"
+     ?`${salut}\n\nJe fais un suivi concernant ma candidature au poste de ${poste}, envoyée${quand}. Le poste m'intéresse toujours beaucoup.\n\nAvez-vous eu la chance de regarder mon dossier ? Je peux vous renvoyer mon CV au besoin.\n\nMerci et bonne journée,\n\n${sig}`
+     :`${salut}\n\nJe fais un suivi concernant la demande de stage que je vous ai envoyée${quand}. Votre milieu m'intéresse toujours beaucoup et je reste disponible pour un stage ${dates}.\n\nAvez-vous eu la chance de regarder ma demande ? Je peux vous renvoyer mon CV au besoin.\n\nMerci et bonne journée,\n\n${sig}`}
+  else{s="Merci pour la rencontre"+signe;
+    b=`${salut}\n\nMerci pour la rencontre${rdv}. J'ai bien aimé en apprendre plus sur votre équipe et sur ${kind==="emploi"?"le poste de "+poste:"le stage chez "+ent}.\n\nCette rencontre a confirmé mon intérêt, et j'aimerais vraiment faire partie de votre équipe. N'hésitez pas à me contacter si vous avez besoin d'autre information.\n\nBonne journée,\n\n${sig}`}
+  return {s,b};
+}
+const tplSel={};
 
 const data={stage:[],emploi:[]};
 function load(c){try{const v=JSON.parse(localStorage.getItem(c.key)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
@@ -329,7 +413,7 @@ function setView(v){
     const c=L[v];
     $("addBtn").textContent="+ Ajouter une "+c.un;
     $("fStatut").innerHTML=`<option value="">Tous les statuts</option>`+c.statuts.map(s=>`<option>${esc(s)}</option>`).join("");
-    $("q").value="";$("fDue").checked=false;
+    $("q").value="";$("fDue").checked=false;$("fVille").value="";$("fCat").value="";
     $("thead").innerHTML=`<tr><th>${v==="emploi"?"Poste et entreprise":"Entreprise"}</th><th>Priorité</th><th>Statut</th><th>Dates</th><th>Contact</th><th></th></tr>`;
   }
   closeForm();
@@ -356,27 +440,72 @@ function stats(){
   $("stats").innerHTML=box.map(([l,v,cl])=>`<div class="${v&&cl?cl:""}"><b>${v}</b>${l}</div>`).join("");
 }
 
+function menuInner(kind,r,key){
+  const mail=(r.courriel||"").trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail),m=msg(kind,key,r);
+  const su=encodeURIComponent(m.s),bo=encodeURIComponent(m.b),to=encodeURIComponent(mail);
+  const pick=`<label class="tplpick">Message à écrire<select data-act="tpl" data-id="${esc(r.id)}">${TPL[kind].map(([k,l])=>`<option value="${k}"${k===key?" selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
+  const hint=prof().nom?"":`<div class="hint">Remplis « Mon profil » (en haut) pour que ton nom et tes infos s'ajoutent tout seuls.</div>`;
+  const copyMsg=`<button type="button" class="copy" data-label="Copier le message" data-copy="${esc("Objet : "+m.s+"\n\n"+m.b)}">Copier le message</button>`;
+  if(!ok)return pick+copyMsg+`<div class="hint">Pas de courriel pour cette entreprise : copie le message pour leur formulaire ou LinkedIn.</div>`+hint;
+  return pick+`<a href="https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}" target="_blank" rel="noopener">Ouvrir dans Gmail</a>
+      <a href="https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${bo}" target="_blank" rel="noopener">Ouvrir dans Outlook / Hotmail</a>
+      <a href="mailto:${esc(mail)}?subject=${su}&body=${bo}">App de courriel de l'ordinateur</a>
+      ${copyMsg}<button type="button" class="copy" data-label="Copier l'adresse" data-copy="${esc(mail)}">Copier l'adresse</button>${hint}`;
+}
 function links(c,r){
-  const out=[],txt=[];
-  const mail=(r.courriel||"").trim();
-  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){
-    const sj=encodeURIComponent(r.poste?"Candidature : "+r.poste:c.sujet),to=encodeURIComponent(mail);
-    out.push(`<details class="mail"><summary>Courriel ▾</summary><div class="menu">
-      <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${sj}" target="_blank" rel="noopener">Gmail</a>
-      <a href="https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${sj}" target="_blank" rel="noopener">Outlook / Hotmail</a>
-      <a href="mailto:${esc(mail)}?subject=${sj}">App de courriel de l'ordinateur</a>
-      <button type="button" class="copy" data-copy="${esc(mail)}">Copier l'adresse</button></div></details>`);
-    txt.push(esc(mail))}
+  const out=[],txt=[],kind=c===L.emploi?"emploi":"stage";
+  const mail=(r.courriel||"").trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+  const key=tplSel[r.id]||defTpl(kind,r);
+  out.push(`<details class="mail"><summary>${ok?"Courriel":"Message"} ▾</summary><div class="menu">${menuInner(kind,r,key)}</div></details>`);
+  if(ok)txt.push(esc(mail));
   if((r.telephone||"").trim())txt.push("Tél. "+esc(r.telephone.trim()));
   if(/^https:\/\//.test(r.offre||""))out.push(`<a href="${esc(r.offre)}" target="_blank" rel="noopener">Offre</a>`);
   if(/^https:\/\//.test(r.site||""))out.push(`<a href="${esc(r.site)}" target="_blank" rel="noopener">Site web</a>`);
   if(r.adresse)out.push(`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.adresse)}" target="_blank" rel="noopener">Itinéraire</a>`);
   return `<div class="links">${out.join("")}</div>${txt.length?`<div class="contact">${txt.join(" · ")}</div>`:""}`;
 }
-
+const villes=v=>String(v||"").replace(/\s*\(.*?\)/g,"").split(/\s*[\/,]\s*|\s+et\s+/).map(s=>s.trim()).filter(s=>/^[A-ZÀ-Ý]/.test(s));
+function fillFilters(){
+  const vs=new Set(),cs=new Set();
+  for(const r of data[view]){villes(r.ville).forEach(x=>vs.add(x));if(r.categorie)cs.add(r.categorie)}
+  const fill=(id,set,all)=>{const el=$(id),cur=el.value,arr=[...set].sort((a,b)=>a.localeCompare(b,"fr"));
+    el.innerHTML=`<option value="">${all}</option>`+arr.map(x=>`<option${x===cur?" selected":""}>${esc(x)}</option>`).join("");
+    if(cur&&!set.has(cur))el.value=""};
+  fill("fVille",vs,"Toutes les villes");fill("fCat",cs,"Toutes les catégories");
+}
+const QUESTIONS=["Parle-moi de toi et de ton parcours.","Pourquoi as-tu choisi le soutien informatique ?","Raconte une fois où tu as réglé un problème difficile.","Comment réagis-tu avec un utilisateur frustré ou pressé ?","Que fais-tu quand tu ne connais pas la réponse ?","As-tu des questions pour nous ? (Prépare-en toujours deux ou trois.)"];
+const openMore=new Set();
+function morePanel(c,r){
+  const j=(Array.isArray(r.journal)?r.journal:[]).map((x,i)=>({...x,i})).sort((a,b)=>b.d.localeCompare(a.d)||b.i-a.i);
+  const p=(v,empty)=>v?`<p class="prep">${esc(v)}</p>`:`<p class="prep muted">${empty}</p>`;
+  return `<div class="morebox">
+    <div><h4>Historique</h4>
+      <ul class="jl">${j.length?j.map(x=>`<li><span class="when">${esc(nice(x.d))}</span><span>${esc(x.t)}</span><button type="button" data-act="jdel" data-i="${x.i}" aria-label="Effacer cette ligne">✕</button></li>`).join(""):`<li><span class="when"></span><span class="sub">Rien encore. Les changements de statut s'ajoutent ici tout seuls.</span></li>`}</ul>
+      <div class="jadd"><input type="date" data-j="d" value="${today()}" aria-label="Date"><input type="text" data-j="t" placeholder="Ex. : appelé, rappeler lundi" aria-label="Ce qui s'est passé"><button class="mini" type="button" data-act="jadd">Ajouter</button></div>
+    </div>
+    <div><h4>Préparation d'entrevue</h4>
+      <div class="sub">Questions à poser et points à préparer</div>${p(r.prepQ,"Rien d'écrit pour l'instant.")}
+      <div class="sub">Notes après l'entrevue</div>${p(r.prepNotes,"Rien d'écrit pour l'instant.")}
+      <button class="mini" type="button" data-act="editprep">Écrire ma préparation</button>
+      <details><summary>Questions qu'on pose souvent en entrevue</summary><ol class="qlist">${QUESTIONS.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></details>
+    </div></div>`;
+}
+function banner(){
+  const b=$("banner");if(view==="cal"){b.hidden=true;return}
+  const c=L[view],t=today(),tm=addDays(t,1),rows=data[view];
+  const due=rows.filter(r=>{const x=relance(c,r);return x&&x<=t}).length;
+  const iv=rows.filter(r=>isDate(r.etape)&&(r.etape===t||r.etape===tm));
+  const parts=[];
+  if(due)parts.push(due+(due>1?" relances à faire aujourd'hui":" relance à faire aujourd'hui"));
+  for(const r of iv)parts.push((r.etapeTxt||"Prochaine étape")+" "+(r.etape===t?"aujourd'hui":"demain")+" : "+(r.entreprise||""));
+  if(!parts.length){b.hidden=true;return}
+  b.hidden=false;
+  b.innerHTML=`<span>${parts.map(esc).join(" · ")}</span>${due?`<button class="btn" type="button" id="bannerBtn">${$("fDue").checked?"Tout afficher":"Voir les relances"}</button>`:""}`;
+}
 function renderList(){
-  const c=L[view],t=today(),q=$("q").value.trim().toLowerCase(),s=$("fStatut").value,d=$("fDue").checked;
-  const list=data[view].filter(r=>(!q||[r.poste,r.entreprise,r.ville,r.categorie,r.notes,r.personne].join(" ").toLowerCase().includes(q))&&(!s||r.statut===s)&&(!d||(relance(c,r)&&relance(c,r)<=t)))
+  fillFilters();
+  const c=L[view],t=today(),q=$("q").value.trim().toLowerCase(),s=$("fStatut").value,d=$("fDue").checked,fv=$("fVille").value,fc=$("fCat").value;
+  const list=data[view].filter(r=>(!q||[r.poste,r.entreprise,r.ville,r.categorie,r.notes,r.personne].join(" ").toLowerCase().includes(q))&&(!s||r.statut===s)&&(!d||(relance(c,r)&&relance(c,r)<=t))&&(!fv||villes(r.ville).includes(fv))&&(!fc||r.categorie===fc))
    .sort((a,b)=>PR.indexOf(a.priorite)-PR.indexOf(b.priorite)||String(a.entreprise).localeCompare(b.entreprise,"fr"));
   $("tbody").innerHTML=list.map(r=>{
     const rel=relance(c,r),dates=[];
@@ -391,8 +520,8 @@ function renderList(){
       <td><select data-act="statut" aria-label="Statut">${c.statuts.map(x=>`<option${x===r.statut?" selected":""}>${esc(x)}</option>`).join("")}</select></td>
       <td>${dates.join("")}</td>
       <td>${links(c,r)}</td>
-      <td><div class="links"><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini" data-act="job" type="button">Vers Emplois</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
-    </tr>`}).join("");
+      <td><div class="links">${rel&&rel<=t?`<button class="mini warn" data-act="relance" type="button">Relance faite</button>`:""}<button class="mini" data-act="more" type="button" aria-expanded="${openMore.has(r.id)}">Détails${Array.isArray(r.journal)&&r.journal.length?" ("+r.journal.length+")":""}</button><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini" data-act="job" type="button">Vers Emplois</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
+    </tr>${openMore.has(r.id)?`<tr class="more" data-id="${esc(r.id)}"><td colspan="6">${morePanel(c,r)}</td></tr>`:""}`}).join("");
   const e=$("empty");
   if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Vers Emplois » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Remettre la liste de départ »."}
   else if(!list.length){e.hidden=false;e.textContent="Rien ne correspond à ces filtres."}
@@ -440,7 +569,7 @@ function renderCal(){
   $("agenda").innerHTML=items.length?items.map(e=>`<li><span class="when">${esc(nice(e.d))}${e.d<t?" (en retard)":""}</span><span><span class="tag ${e.type}">${esc(e.what)}</span><br><button type="button" data-k="${e.kind}" data-id="${esc(e.id)}">${esc(e.who)}</button> <span class="tag">${e.kind==="emploi"?"Emplois":"Stages"}</span></span></li>`).join(""):`<li><span class="when"></span><span class="tag">Rien de prévu${selDay?" ce jour-là":" pour les prochaines semaines"}. Ajoute une date d'entrevue ou de prochaine étape dans une fiche pour la voir ici.</span></li>`;
 }
 
-function renderAll(){stats();if(view==="cal")renderCal();else renderList()}
+function renderAll(){stats();banner();if(view==="cal")renderCal();else renderList()}
 
 $("calPrev").addEventListener("click",()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);selDay=null;renderCal()});
 $("calNext").addEventListener("click",()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);selDay=null;renderCal()});
@@ -470,6 +599,11 @@ function openForm(kind,r){
 }
 function closeForm(){$("formBox").classList.remove("open");editing=null;editKind=null}
 $("addBtn").addEventListener("click",()=>openForm(view,null));
+function openProf(){const p=prof();for(const k of PF)$("p-"+k).value=p[k]||"";$("profBox").classList.add("open");$("p-nom").focus();$("profBox").scrollIntoView({block:"start"})}
+$("profBtn").addEventListener("click",()=>{$("profBox").classList.contains("open")?$("profBox").classList.remove("open"):openProf()});
+$("profCancel").addEventListener("click",()=>$("profBox").classList.remove("open"));
+$("profForm").addEventListener("submit",e=>{e.preventDefault();const p={};for(const k of PF)p[k]=$("p-"+k).value.trim();
+  try{localStorage.setItem(PK,JSON.stringify(p))}catch(err){}$("profBox").classList.remove("open");renderAll();$("note").textContent="Profil enregistré. Tes courriels se remplissent maintenant avec tes infos."});
 $("cancelBtn").addEventListener("click",closeForm);
 const fixUrl=u=>{u=u.trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;return u.replace(/^http:\/\//i,"https://")};
 $("form").addEventListener("submit",e=>{
@@ -481,21 +615,33 @@ $("form").addEventListener("submit",e=>{
   r.site=fixUrl(r.site||"");if("offre" in r)r.offre=fixUrl(r.offre);
   if(c.sent.includes(r.statut)&&!r.date)r.date=today();
   const old=data[kind].find(x=>x.id===r.id);r.cree=old?.cree||today();
+  r.journal=Array.isArray(old?.journal)?old.journal:[];
+  if(old?old.statut!==r.statut:r.statut!==c.statuts[0])logJ(r,"Statut : "+r.statut);
+  if(old&&!old.prepNotes&&r.prepNotes)logJ(r,"Notes d'entrevue ajoutées");
   save(kind,r);closeForm();$("note").textContent="Enregistré.";
 });
 
 $("tbody").addEventListener("change",e=>{
+  const tp=e.target.closest("select[data-act=tpl]");
+  if(tp){const r=data[view].find(x=>x.id===tp.dataset.id);if(!r)return;tplSel[r.id]=tp.value;const menu=tp.closest(".menu");menu.innerHTML=menuInner(view,r,tp.value);menu.querySelector("select").focus();return}
   const sel=e.target.closest("select[data-act=statut]");if(!sel)return;
   const c=L[view],r=data[view].find(x=>x.id===sel.closest("tr").dataset.id);if(!r)return;
   const n={...r,statut:sel.value};
   if(sel.value===c.sent[0]&&!r.date)n.date=today();
   if(sel.value==="Relancé")n.date=today();
+  logJ(n,"Statut : "+sel.value);delete tplSel[r.id];
   save(view,n);
 });
 $("tbody").addEventListener("click",e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;
   const id=b.closest("tr").dataset.id,r=data[view].find(x=>x.id===id);if(!r)return;
   if(b.dataset.act==="edit")openForm(view,r);
+  if(b.dataset.act==="editprep"){openForm(view,r);const f=$("f-prepQ");if(f){f.focus();f.scrollIntoView({block:"center"})}}
+  if(b.dataset.act==="relance"){const n={...r,statut:"Relancé",date:today()};logJ(n,"Relance faite");delete tplSel[r.id];save(view,n);$("note").textContent="Relance notée. La prochaine est prévue dans 7 jours.";}
+  if(b.dataset.act==="more"){openMore.has(id)?openMore.delete(id):openMore.add(id);renderList()}
+  if(b.dataset.act==="jadd"){const row=b.closest("tr"),ti=row.querySelector("[data-j=t]"),di=row.querySelector("[data-j=d]");const txt=ti.value.trim();if(!txt){ti.focus();return}
+    const n={...r};logJ(n,txt,isDate(di.value)?di.value:today());save(view,n);const ni=$("tbody").querySelector(`tr.more[data-id="${CSS.escape(id)}"] [data-j=t]`);if(ni)ni.focus()}
+  if(b.dataset.act==="jdel"){const n={...r,journal:(r.journal||[]).filter((_,i)=>i!==+b.dataset.i)};save(view,n)}
   if(b.dataset.act==="job"){
     const j={id:newId(),poste:"",entreprise:r.entreprise,categorie:r.categorie,ville:r.ville,priorite:r.priorite,statut:"À postuler",date:"",courriel:r.courriel,telephone:r.telephone,site:r.site,adresse:r.adresse,personne:r.personne,notes:"",cree:today()};
     setView("emploi");openForm("emploi",j);editing=null;
@@ -506,6 +652,8 @@ $("tbody").addEventListener("click",e=>{
     else{armed=id;renderList();setTimeout(()=>{if(armed===id){armed=null;renderList()}},4000)}
   }
 });
+$("tbody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-j=t]")){e.preventDefault();e.target.closest("tr").querySelector("[data-act=jadd]").click()}});
+document.addEventListener("click",e=>{if(e.target.id==="bannerBtn"){$("fDue").checked=!$("fDue").checked;renderAll()}});
 document.addEventListener("click",async e=>{
   for(const d of document.querySelectorAll("details.mail[open]"))if(!d.contains(e.target))d.open=false;
   const b=e.target.closest("button.copy");if(!b)return;
@@ -513,24 +661,26 @@ document.addEventListener("click",async e=>{
   try{await navigator.clipboard.writeText(v);ok=true}catch(err){
     const ta=document.createElement("textarea");ta.value=v;document.body.appendChild(ta);ta.select();
     try{ok=document.execCommand("copy")}catch(e2){}ta.remove()}
-  b.textContent=ok?"Adresse copiée !":"Copie impossible : "+v;
-  setTimeout(()=>{b.textContent="Copier l'adresse"},2500);
+  const lab=b.dataset.label||b.textContent;
+  b.textContent=ok?"Copié !":"Copie impossible : sélectionne le texte à la main";
+  setTimeout(()=>{b.textContent=lab},2500);
 });
-["q","fStatut","fDue"].forEach(i=>$(i).addEventListener("input",renderList));
+["q","fStatut","fVille","fCat"].forEach(i=>$(i).addEventListener("input",renderList));
+$("fDue").addEventListener("input",renderAll);
 
 function download(name,text,type){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 $("expBtn").addEventListener("click",()=>{
-  download("suivi-stage-emploi-"+today()+".json",JSON.stringify({app:"suivi-stage",version:2,exporte:today(),demandes:data.stage,emplois:data.emploi},null,2),"application/json");
+  download("suivi-stage-emploi-"+today()+".json",JSON.stringify({app:"suivi-stage",version:3,exporte:today(),profil:prof(),demandes:data.stage,emplois:data.emploi},null,2),"application/json");
   $("note").textContent="Copie de sauvegarde téléchargée (stages et emplois).";
 });
 const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
 $("csvBtn").addEventListener("click",()=>{
   const c=L[view],cols=c.fields.filter(f=>f.k!=="notes").concat([{k:"notes",l:"Notes"}]);
-  const head=cols.map(f=>(f.k==="date"?c.dateLabel:f.l).replace(" *","")).concat(["Relance"]);
-  const lines=[head,...data[view].map(r=>cols.map(f=>r[f.k]).concat([relance(c,r)]))].map(l=>l.map(csvCell).join(";"));
+  const head=cols.map(f=>(f.k==="date"?c.dateLabel:f.l).replace(" *","")).concat(["Relance","Historique"]);
+  const lines=[head,...data[view].map(r=>cols.map(f=>r[f.k]).concat([relance(c,r),(Array.isArray(r.journal)?r.journal:[]).map(j=>j.d+" : "+j.t).join(" | ")]))].map(l=>l.map(csvCell).join(";"));
   download((view==="emploi"?"emplois-":"stages-")+today()+".csv","\ufeff"+lines.join("\r\n"),"text/csv");
 });
 $("seedBtn").addEventListener("click",()=>{
@@ -557,10 +707,12 @@ $("impFile").addEventListener("change",async e=>{
         if(!x||typeof x!=="object"||!x.entreprise)continue;
         const r={id:String(x.id||newId()),cree:String(x.cree||today())};
         for(const fd of c.fields)r[fd.k]=String(x[fd.k]??"");
+        if(Array.isArray(x.journal))r.journal=x.journal.filter(j=>j&&isDate(j.d)&&j.t).map(j=>({d:j.d,t:String(j.t)}));
         data[kind]=data[kind].filter(y=>y.id!==r.id);data[kind].push(r);n++;
       }
       put(c,data[kind]);
     }
+    if(d&&d.profil&&typeof d.profil==="object"&&!prof().nom){const p={};for(const k of PF)p[k]=String(d.profil[k]||"");try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){}}
     renderAll();
     $("note").textContent=n+" fiche"+(n>1?"s":"")+" importée"+(n>1?"s":"")+".";
   }catch(err){$("note").textContent="Ce fichier n'est pas une sauvegarde de Suivi de stage."}
