@@ -64,6 +64,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--soft)}
 label.wide{grid-column:1/-1}
 input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 textarea{min-height:80px;resize:vertical}
+::placeholder{color:var(--soft);opacity:.75;font-style:italic}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #formErr{color:var(--acc);font-size:14px;align-self:center}
 </style>
@@ -85,13 +86,13 @@ textarea{min-height:80px;resize:vertical}
     <h2>Mon profil</h2>
     <p>Remplis ces informations une seule fois. Elles servent à écrire les courriels automatiquement (demande, relance, remerciement). Elles restent dans ce navigateur.</p>
     <div class="grid">
-      <label>Ton nom complet<input id="p-nom" autocomplete="name" placeholder="Prénom Nom"></label>
-      <label>Ton programme<input id="p-programme" placeholder="DEP en soutien informatique"></label>
-      <label>Ton école<input id="p-ecole" placeholder="CFP des Riverains"></label>
-      <label>Dates du stage<input id="p-dates" placeholder="du 9 mars au 21 avril 2027"></label>
-      <label>Durée du stage<input id="p-heures" placeholder="200 heures"></label>
-      <label>Ton téléphone<input id="p-tel" type="tel" autocomplete="tel" placeholder="514 555-1234"></label>
-      <label>Ton courriel<input id="p-courriel" type="email" autocomplete="email" placeholder="toi@gmail.com"></label>
+      <label>Ton nom complet<input id="p-nom" autocomplete="name" placeholder="Ex. : Marie Tremblay"></label>
+      <label>Ton programme<input id="p-programme" placeholder="Ex. : DEP en soutien informatique"></label>
+      <label>Ton école<input id="p-ecole" placeholder="Ex. : CFP des Riverains"></label>
+      <label>Dates du stage<input id="p-dates" placeholder="Ex. : du 9 mars au 21 avril 2027"></label>
+      <label>Durée du stage<input id="p-heures" placeholder="Ex. : 200 heures"></label>
+      <label>Ton téléphone<input id="p-tel" type="tel" autocomplete="tel" placeholder="Ex. : 514 555-1234"></label>
+      <label>Ton courriel<input id="p-courriel" type="email" autocomplete="email" placeholder="Ex. : toi@gmail.com"></label>
       <label class="wide">Ton parcours en une ou deux phrases (optionnel)<textarea id="p-parcours" placeholder="Ex. : Après 11 ans en cuisine, dont plusieurs comme sous-chef, j'ai appris à garder mon calme quand ça presse et à régler les problèmes rapidement. Je veux mettre ça au service des utilisateurs."></textarea></label>
       <label class="wide">Ce que tu sais faire (optionnel)<textarea id="p-forces" placeholder="Ex. : soutien aux utilisateurs, installation de postes Windows, Active Directory, réseau de base, monitoring avec Nagios…"></textarea></label>
     </div>
@@ -367,15 +368,15 @@ function msg(kind,key,r){
   const signe=g("nom")?" – "+g("nom"):"";
   let s,b;
   if(key==="demande"){s="Demande de stage en soutien informatique"+signe;
-    b=`${salut}\n\nJe suis aux études en ${etudes}. Je dois faire un stage ${dates}${heures?" ("+heures+")":""} et j'aimerais beaucoup le faire chez ${ent}.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. Est-ce qu'on pourrait en discuter, par téléphone ou en personne ?\n\nMerci de votre temps,\n\n${sig}`}
+    b=`${salut}\n\nJe suis aux études en ${etudes}. Je dois faire un stage ${dates}${heures?" ("+heures+")":""} et j'aimerais beaucoup le faire chez vous.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. Est-ce qu'on pourrait en discuter, par téléphone ou en personne ?\n\nMerci de votre temps,\n\n${sig}`}
   else if(key==="cand"){s="Candidature : "+poste+signe;
-    b=`${salut}\n\nJe vous écris pour poser ma candidature au poste de ${poste} chez ${ent}. J'ai fait mon ${etudes}, avec un stage en milieu de travail.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. J'aimerais beaucoup vous rencontrer pour en discuter.\n\nMerci de votre temps,\n\n${sig}`}
+    b=`${salut}\n\nJe vous écris pour poser ma candidature au poste de ${poste} dans votre organisation. J'ai fait mon ${etudes}, avec un stage en milieu de travail.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. J'aimerais beaucoup vous rencontrer pour en discuter.\n\nMerci de votre temps,\n\n${sig}`}
   else if(key==="relance"){s=(kind==="emploi"?"Suivi de ma candidature : "+poste:"Suivi de ma demande de stage")+signe;
     b=kind==="emploi"
      ?`${salut}\n\nJe fais un suivi concernant ma candidature au poste de ${poste}, envoyée${quand}. Le poste m'intéresse toujours beaucoup.\n\nAvez-vous eu la chance de regarder mon dossier ? Je peux vous renvoyer mon CV au besoin.\n\nMerci et bonne journée,\n\n${sig}`
      :`${salut}\n\nJe fais un suivi concernant la demande de stage que je vous ai envoyée${quand}. Votre milieu m'intéresse toujours beaucoup et je reste disponible pour un stage ${dates}.\n\nAvez-vous eu la chance de regarder ma demande ? Je peux vous renvoyer mon CV au besoin.\n\nMerci et bonne journée,\n\n${sig}`}
   else{s="Merci pour la rencontre"+signe;
-    b=`${salut}\n\nMerci pour la rencontre${rdv}. J'ai bien aimé en apprendre plus sur votre équipe et sur ${kind==="emploi"?"le poste de "+poste:"le stage chez "+ent}.\n\nCette rencontre a confirmé mon intérêt, et j'aimerais vraiment faire partie de votre équipe. N'hésitez pas à me contacter si vous avez besoin d'autre information.\n\nBonne journée,\n\n${sig}`}
+    b=`${salut}\n\nMerci pour la rencontre${rdv}. J'ai bien aimé en apprendre plus sur votre équipe et sur ${kind==="emploi"?"le poste de "+poste:"le stage que vous offrez"}.\n\nCette rencontre a confirmé mon intérêt, et j'aimerais vraiment faire partie de votre équipe. N'hésitez pas à me contacter si vous avez besoin d'autre information.\n\nBonne journée,\n\n${sig}`}
   return {s,b};
 }
 const tplSel={};
@@ -447,7 +448,8 @@ function menuInner(kind,r,key){
   const mail=(r.courriel||"").trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail),m=msg(kind,key,r);
   const su=encodeURIComponent(m.s),bo=encodeURIComponent(m.b),to=encodeURIComponent(mail);
   const pick=`<label class="tplpick">Message à écrire<select data-act="tpl" data-id="${esc(r.id)}">${TPL[kind].map(([k,l])=>`<option value="${k}"${k===key?" selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
-  const hint=prof().nom?"":`<button type="button" id="bannerProf">Remplir mon profil (ton nom et tes infos)</button>`;
+  const pp=prof(),miss=[["nom","ton nom"],["programme","ton programme"],["dates","les dates du stage"]].filter(([k])=>!String(pp[k]||"").trim()).map(x=>x[1]);
+  const hint=miss.length?`<div class="hint">Il manque dans ton profil : ${esc(miss.join(", "))}. Le message aura des [crochets] à ces endroits.</div><button type="button" id="bannerProf">Compléter mon profil</button>`:"";
   const copyMsg=`<button type="button" class="copy" data-label="Copier le message" data-copy="${esc("Objet : "+m.s+"\n\n"+m.b)}">Copier le message</button>`;
   if(!ok)return pick+copyMsg+`<div class="hint">Pas de courriel pour cette entreprise : copie le message pour leur formulaire ou LinkedIn.</div>`+hint;
   return pick+`<a href="https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}" target="_blank" rel="noopener">Ouvrir dans Gmail</a>
