@@ -356,27 +356,33 @@ function defTpl(kind,r){if(r.statut==="Entrevue")return"merci";if(L[kind].sent.i
 function msg(kind,key,r){
   const p=prof(),g=k=>String(p[k]||"").trim();
   const nom=g("nom")||"[Ton nom]",prog=g("programme")||"[ton programme]",ecole=g("ecole"),dates=g("dates")||"[dates du stage]",heures=g("heures");
-  const ent=r.entreprise||"votre entreprise",poste=(r.poste||"technicien en soutien informatique").trim();
+  const poste=(r.poste||"technicien en soutien informatique").trim();
   const sig=[nom,g("tel"),g("courriel")].filter(Boolean).join("\n");
   const qui=String(r.personne||"").replace(/\s*\(.*\)\s*$/,"").trim();
-  const salut="Bonjour"+(qui?" "+qui:"")+",";
+  const salut=qui?"Bonjour "+qui+",":"Madame, Monsieur,";
   const etudes=prog+(ecole?" ("+ecole+")":"");
   const quand=isDate(r.date)&&L[kind].sent[0]===r.statut?" le "+dLong(r.date):"";
   const rdv=isDate(r.etape)&&r.etape<=today()?" du "+dLong(r.etape):"";
   const forces=g("forces").replace(/[.\s]+$/,""),parcours=g("parcours");
-  const comp=[parcours,forces?"Je peux notamment vous aider avec : "+forces+".":(parcours?"":"Je peux aider avec le soutien aux utilisateurs, l'installation et la configuration des postes, ainsi que le dépannage du matériel et des logiciels. J'apprends vite et j'aime régler des problèmes concrets.")].filter(Boolean).join("\n\n");
+  const comp=[parcours,forces
+    ?(kind==="emploi"?"Je souhaite mettre à profit mes compétences, notamment en : ":"Ce stage me permettrait de mettre en pratique mes compétences, notamment en : ")+forces+"."
+    :(kind==="emploi"?"Je souhaite mettre à profit mes compétences en soutien aux utilisateurs, en installation et configuration de postes de travail, ainsi qu'en diagnostic et résolution de problèmes matériels et logiciels."
+      :"Ce stage me permettrait de mettre en pratique mes compétences en soutien aux utilisateurs, en installation et configuration de postes de travail, ainsi qu'en diagnostic et résolution de problèmes matériels et logiciels.")].filter(Boolean).join("\n\n");
+  const pj="Vous trouverez ci-joint mon curriculum vitae ainsi que ma lettre de présentation.";
+  const fin="Je vous remercie de l'attention portée à ma demande et vous prie d'agréer mes salutations distinguées.";
   const signe=g("nom")?" – "+g("nom"):"";
   let s,b;
   if(key==="demande"){s="Demande de stage en soutien informatique"+signe;
-    b=`${salut}\n\nJe suis aux études en ${etudes}. Je dois faire un stage ${dates}${heures?" ("+heures+")":""} et j'aimerais beaucoup le faire chez vous.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. Est-ce qu'on pourrait en discuter, par téléphone ou en personne ?\n\nMerci de votre temps,\n\n${sig}`}
-  else if(key==="cand"){s="Candidature : "+poste+signe;
-    b=`${salut}\n\nJe vous écris pour poser ma candidature au poste de ${poste} dans votre organisation. J'ai fait mon ${etudes}, avec un stage en milieu de travail.\n\n${comp}\n\nVous trouverez mon CV en pièce jointe. J'aimerais beaucoup vous rencontrer pour en discuter.\n\nMerci de votre temps,\n\n${sig}`}
-  else if(key==="relance"){s=(kind==="emploi"?"Suivi de ma candidature : "+poste:"Suivi de ma demande de stage")+signe;
-    b=kind==="emploi"
-     ?`${salut}\n\nJe fais un suivi concernant ma candidature au poste de ${poste}, envoyée${quand}. Le poste m'intéresse toujours beaucoup.\n\nAvez-vous eu la chance de regarder mon dossier ? Je peux vous renvoyer mon CV au besoin.\n\nMerci et bonne journée,\n\n${sig}`
-     :`${salut}\n\nJe fais un suivi concernant la demande de stage que je vous ai envoyée${quand}. Votre milieu m'intéresse toujours beaucoup et je reste disponible pour un stage ${dates}.\n\nAvez-vous eu la chance de regarder ma demande ? Je peux vous renvoyer mon CV au besoin.\n\nMerci et bonne journée,\n\n${sig}`}
-  else{s="Merci pour la rencontre"+signe;
-    b=`${salut}\n\nMerci pour la rencontre${rdv}. J'ai bien aimé en apprendre plus sur votre équipe et sur ${kind==="emploi"?"le poste de "+poste:"le stage que vous offrez"}.\n\nCette rencontre a confirmé mon intérêt, et j'aimerais vraiment faire partie de votre équipe. N'hésitez pas à me contacter si vous avez besoin d'autre information.\n\nBonne journée,\n\n${sig}`}
+    b=`${salut}\n\nDans le cadre de mon ${etudes}, je dois effectuer un stage en milieu de travail ${dates}${heures?" ("+heures+")":""}. C'est avec beaucoup d'intérêt que je vous soumets ma candidature afin de réaliser ce stage au sein de votre organisation.\n\n${comp}\n\n${pj} Je demeure disponible pour une rencontre, en personne ou par téléphone, au moment qui vous conviendra.\n\n${fin}\n\n${sig}`}
+  else if(key==="cand"){s="Candidature – "+poste+signe;
+    b=`${salut}\n\nAyant complété un ${etudes}, qui comprenait un stage en milieu de travail, je vous soumets ma candidature au poste de ${poste}.\n\n${comp}\n\n${pj} Je demeure disponible pour une entrevue, en personne ou par téléphone, au moment qui vous conviendra.\n\n${fin.replace("ma demande","ma candidature")}\n\n${sig}`}
+  else if(key==="relance"){
+    if(kind==="emploi"){s="Suivi de candidature – "+poste+signe;
+      b=`${salut}\n\nJe me permets de revenir vers vous au sujet de ma candidature au poste de ${poste}, transmise${quand}. Ce poste suscite toujours un vif intérêt de ma part.\n\nPourriez-vous m'indiquer où en est l'étude des candidatures ? Au besoin, je peux vous faire parvenir de nouveau mon curriculum vitae et ma lettre de présentation.\n\nJe vous remercie de votre attention et vous prie d'agréer mes salutations distinguées.\n\n${sig}`}
+    else{s="Suivi – Demande de stage en soutien informatique"+signe;
+      b=`${salut}\n\nJe me permets de revenir vers vous au sujet de la demande de stage que je vous ai transmise${quand}, pour la période ${dates}. Votre organisation suscite toujours un vif intérêt de ma part.\n\nPourriez-vous m'indiquer où en est l'étude de ma demande ? Au besoin, je peux vous faire parvenir de nouveau mon curriculum vitae et ma lettre de présentation.\n\nJe vous remercie de votre attention et vous prie d'agréer mes salutations distinguées.\n\n${sig}`}}
+  else{s="Remerciements – Rencontre"+(kind==="emploi"?" pour le poste de "+poste:" pour un stage en soutien informatique")+signe;
+    b=`${salut}\n\nJe tiens à vous remercier pour la rencontre${rdv} ainsi que pour le temps que vous m'avez accordé. Nos échanges ont confirmé mon intérêt pour ${kind==="emploi"?"le poste de "+poste:"ce stage"}, et j'ai la conviction que je pourrais contribuer positivement à votre équipe.\n\nJe demeure disponible pour toute information complémentaire.\n\nVeuillez agréer mes salutations distinguées.\n\n${sig}`}
   return {s,b};
 }
 const tplSel={};
