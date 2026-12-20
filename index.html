@@ -431,7 +431,7 @@ function mergeSeed(){
 }
 mergeSeed();
 
-let view="stage",editing=null,editKind=null,armed=null,calMonth=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),selDay=null;
+let view="stage",editing=null,editKind=null,armed=null,armedJob=null,calMonth=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),selDay=null;
 
 function setView(v){
   if(!["stage","emploi","cal"].includes(v))v="stage";
@@ -594,10 +594,10 @@ function renderList(){
       <td><select data-act="statut" aria-label="Statut">${c.statuts.map(x=>`<option${x===r.statut?" selected":""}>${esc(x)}</option>`).join("")}</select></td>
       <td>${dates.join("")}</td>
       <td>${links(c,r)}</td>
-      <td><div class="links">${rel&&rel<=t?`<button class="mini warn" data-act="relance" type="button">Relance faite</button>`:""}<button class="mini" data-act="more" type="button" aria-expanded="${openMore.has(r.id)}">Détails${Array.isArray(r.journal)&&r.journal.length?" ("+r.journal.length+")":""}</button><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini" data-act="job" type="button">Vers Emplois</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
+      <td><div class="links">${rel&&rel<=t?`<button class="mini warn" data-act="relance" type="button">Relance faite</button>`:""}<button class="mini" data-act="more" type="button" aria-expanded="${openMore.has(r.id)}">Détails${Array.isArray(r.journal)&&r.journal.length?" ("+r.journal.length+")":""}</button><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini${armedJob===r.id?" warn":""}" data-act="job" type="button">${armedJob===r.id?"Ajouter quand même ?":"Ajouter aux Emplois"}</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
     </tr>${openMore.has(r.id)?`<tr class="more" data-id="${esc(r.id)}"><td colspan="6">${morePanel(c,r)}</td></tr>`:""}`}).join("");
   const e=$("empty");
-  if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Vers Emplois » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Remettre la liste de départ »."}
+  if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Ajouter aux Emplois » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Remettre la liste de départ »."}
   else if(!list.length){e.hidden=false;e.textContent="Rien ne correspond à ces filtres."}
   else e.hidden=true;
 }
@@ -718,6 +718,14 @@ $("tbody").addEventListener("click",e=>{
     const n={...r};logJ(n,txt,isDate(di.value)?di.value:today());save(view,n);const ni=$("tbody").querySelector(`tr.more[data-id="${CSS.escape(id)}"] [data-j=t]`);if(ni)ni.focus()}
   if(b.dataset.act==="jdel"){const n={...r,journal:(r.journal||[]).filter((_,i)=>i!==+b.dataset.i)};save(view,n)}
   if(b.dataset.act==="job"){
+    const nk=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    const deja=data.emploi.filter(x=>nk(x.entreprise)&&nk(x.entreprise)===nk(r.entreprise));
+    if(deja.length&&armedJob!==id){
+      armedJob=id;renderList();
+      $("note").textContent=`${r.entreprise} est déjà dans tes Emplois (${deja.length} candidature${deja.length>1?"s":""}${deja.map(x=>x.poste).filter(Boolean).length?" : "+deja.map(x=>x.poste).filter(Boolean).join(", "):""}). Clique sur « Ajouter quand même ? » si c'est pour un autre poste.`;
+      setTimeout(()=>{if(armedJob===id){armedJob=null;renderList()}},6000);return;
+    }
+    armedJob=null;
     const j={id:newId(),poste:"",entreprise:r.entreprise,categorie:r.categorie,ville:r.ville,priorite:r.priorite,statut:"À postuler",date:"",courriel:r.courriel,telephone:r.telephone,site:r.site,adresse:r.adresse,personne:r.personne,notes:"",cree:today()};
     setView("emploi");openForm("emploi",j);editing=null;
     $("note").textContent="Complète le poste, puis enregistre la candidature.";
