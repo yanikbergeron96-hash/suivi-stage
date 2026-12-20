@@ -136,3 +136,16 @@ L'idéal est une adresse réservée à l'application, comme une boîte Gmail cr�
 Toute l'application tient dans `index.html` : le texte, les boutons et le fonctionnement. Avant de publier un changement, teste-le en ouvrant le fichier dans Chrome sur ton ordinateur.
 
 `index.html` contient aussi une copie de secours de la liste d'entreprises. Elle sert seulement la toute première fois que l'application s'ouvre sans internet. La vraie liste est `entreprises.csv`.
+
+---
+
+## Licence
+
+© 2026 Yanik Bergeron. Ce projet est sous licence **Creative Commons Attribution – Pas d'utilisation commerciale 4.0 (CC BY-NC 4.0)**.
+
+- ✅ Tu peux utiliser, partager et modifier l'application, par exemple pour l'adapter à ton école ou à ton programme.
+- ✅ Garde le crédit à l'auteur (Yanik Bergeron) et un lien vers la licence.
+- ❌ Pas d'utilisation commerciale (vente, revente, service facturé) sans l'autorisation écrite de l'auteur.
+
+Détails dans le fichier [`LICENSE`](LICENSE) et sur https://creativecommons.org/licenses/by-nc/4.0/deed.fr
+
