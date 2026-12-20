@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suivi de stage et d'emploi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8371e">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Suivi stage">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +53,7 @@ header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
         <h1>Suivi de stage et d'emploi</h1>
         <p>Tes demandes, tes candidatures, tes relances et tes entrevues au même endroit. Inclut une liste de départ de 53 milieux de stage à Montréal, à Laval et sur la Rive-Nord.</p>
       </div>
-      <div class="links"><button class="btn" id="profBtn" type="button">Mon profil</button><button class="btn main" id="addBtn" type="button">+ Ajouter</button></div>
+      <div class="links"><button class="btn" id="installBtn" type="button" hidden>Installer l'application</button><button class="btn" id="profBtn" type="button">Mon profil</button><button class="btn main" id="addBtn" type="button">+ Ajouter</button></div>
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-stage" data-v="stage" type="button">Stages</button>
@@ -79,6 +87,15 @@ textarea{min-height:80px;resize:vertical}
     </div>
     <datalist id="cats"><option>Infogérance (MSP)</option><option>Réparation et boutique</option><option>Centre de services scolaire</option><option>Cégep</option><option>Santé</option><option>Municipalité</option><option>Grande entreprise (TI interne)</option><option>Événementiel et audiovisuel</option></datalist>
   </form>
+</section>
+
+<section id="installBox">
+  <div class="wrap">
+    <h2>Installer l'application sur ton téléphone</h2>
+    <div id="installSteps"></div>
+    <p class="inote">Important : sur iPhone, l'application installée garde ses données à part de Safari. Si tu as déjà commencé ta liste dans le navigateur, clique d'abord sur « Exporter (sauvegarde) », puis, dans l'application installée, sur « Importer » et « C'est ma sauvegarde ». Le téléphone et l'ordinateur ne se synchronisent pas tout seuls : utilise la même méthode pour passer de l'un à l'autre.</p>
+    <button class="btn" type="button" id="installClose">Fermer</button>
+  </div>
 </section>
 
 <section id="profBox">
@@ -168,6 +185,12 @@ tr.more td{background:var(--bg);padding:14px 16px}
 .impch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-bottom:12px}
 .impch .btn{display:grid;gap:4px;text-align:start;padding:12px 16px;min-height:72px}
 .impch .btn span{font-weight:400;font-size:14px;opacity:.85}
+#installBox{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:22px 0}
+#installBox.open{display:block}
+#installBox h2{font-size:24px;margin-bottom:12px}
+#installBox ol{margin:0 0 14px;padding-inline-start:22px;display:grid;gap:6px;max-width:70ch}
+#installBox .inote{font-size:14px;color:var(--soft);max-width:75ch;margin:0 0 14px}
+@media (display-mode: standalone){header{padding-top:max(18px,env(safe-area-inset-top))}}
 #profBox{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:22px 0}
 #profBox.open{display:block}
 #profBox h2{font-size:24px;margin-bottom:6px}
@@ -820,6 +843,27 @@ function importCSV(txt){
   $("note").textContent=n+" entreprise"+(n>1?"s":"")+" ajoutée"+(n>1?"s":"")+" à l'onglet "+c.nom+(dup?" ("+dup+" déjà dans ta liste, pas recopiée"+(dup>1?"s":"")+")":"")+".";
 }
 setView(fromHash());profLabel();
+
+// ---- Application installable (PWA) ----
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+{
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+  const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  let deferred=null;
+  const btn=$("installBtn");
+  const show=()=>{btn.hidden=installed()||!(deferred||ios||android)};
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;show()});
+  addEventListener("appinstalled",()=>{deferred=null;btn.hidden=true;$("installBox").classList.remove("open");$("note").textContent="Application installée ! Tu la trouveras sur ton écran d'accueil."});
+  btn.addEventListener("click",async()=>{
+    if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;show();return}
+    $("installSteps").innerHTML=ios
+      ?`<ol><li>Ouvre ce lien dans <b>Safari</b> (pas dans une autre application).</li><li>Touche le bouton <b>Partager</b> : le carré avec une flèche vers le haut, en bas de l'écran.</li><li>Descends et choisis <b>« Sur l'écran d'accueil »</b>.</li><li>Touche <b>Ajouter</b>. L'icône apparaît avec tes autres applications.</li></ol>`
+      :`<ol><li>Ouvre ce lien dans <b>Chrome</b>.</li><li>Touche le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li><li>Confirme. L'icône apparaît avec tes autres applications.</li></ol>`;
+    $("installBox").classList.add("open");$("installBox").scrollIntoView({block:"start"});
+  });
+  $("installClose").addEventListener("click",()=>$("installBox").classList.remove("open"));
+  show();
+}
 }
 </script>
 </body>
