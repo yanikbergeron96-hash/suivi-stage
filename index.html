@@ -161,6 +161,13 @@ tr.more td{background:var(--bg);padding:14px 16px}
 .prep.muted{color:var(--soft)}
 .qlist{font-size:14px;margin:6px 0 0;padding-inline-start:20px}
 .morebox details summary{cursor:pointer;font-size:14px;color:var(--blue);min-height:32px;display:flex;align-items:center}
+#impBox{display:none;background:var(--panel);border:2px solid var(--ink);border-radius:8px;padding:18px;margin-bottom:20px}
+#impBox.open{display:block}
+#impBox h2{font-size:22px;margin-bottom:6px}
+#impBox p{margin:0 0 14px;color:var(--soft)}
+.impch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-bottom:12px}
+.impch .btn{display:grid;gap:4px;text-align:start;padding:12px 16px;min-height:72px}
+.impch .btn span{font-weight:400;font-size:14px;opacity:.85}
 #profBox{display:none;background:var(--panel);border-bottom:1px solid var(--line);padding:22px 0}
 #profBox.open{display:block}
 #profBox h2{font-size:24px;margin-bottom:6px}
@@ -243,6 +250,15 @@ tr.more td{background:var(--bg);padding:14px 16px}
     </div>
   </section>
 
+  <section id="impBox" aria-labelledby="impTitle">
+    <h2 id="impTitle">À qui appartient ce fichier ?</h2>
+    <p id="impWho"></p>
+    <div class="impch">
+      <button class="btn main" type="button" id="impMine">C'est ma sauvegarde<span>Restaure tout : mon profil, mes fiches, mes statuts et mon historique.</span></button>
+      <button class="btn" type="button" id="impOther">C'est le fichier de quelqu'un d'autre<span>Ajoute seulement les entreprises que je n'ai pas. Mon profil et mes fiches ne changent pas.</span></button>
+    </div>
+    <button class="btn" type="button" id="impCancel">Annuler</button>
+  </section>
   <div class="tools">
     <button class="btn" type="button" id="expBtn">Exporter (sauvegarde)</button>
     <button class="btn" type="button" id="impBtn">Importer</button>
@@ -705,32 +721,56 @@ $("seedBtn").addEventListener("click",()=>{
   $("note").textContent=n?n+" entreprise"+(n>1?"s":"")+" de la liste de départ remise"+(n>1?"s":"")+".":"Toute la liste de départ est déjà là.";
 });
 $("impBtn").addEventListener("click",()=>$("impFile").click());
+let pendingImp=null;
 $("impFile").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   const txt=await f.text();
   if(/\.csv$/i.test(f.name)||!/^\s*[\[{]/.test(txt.replace(/^\ufeff/,""))){importCSV(txt);return}
-  try{
-    const d=JSON.parse(txt);
-    const parts={stage:Array.isArray(d)?d:d.demandes,emploi:Array.isArray(d)?[]:d.emplois};
-    if(!Array.isArray(parts.stage)&&!Array.isArray(parts.emploi))throw 0;
-    let n=0;
-    for(const kind of ["stage","emploi"]){
-      const c=L[kind];if(!Array.isArray(parts[kind]))continue;
-      for(const x of parts[kind]){
-        if(!x||typeof x!=="object"||!x.entreprise)continue;
+  let d;
+  try{d=JSON.parse(txt);const st=Array.isArray(d)?d:d.demandes,em=Array.isArray(d)?[]:d.emplois;if(!Array.isArray(st)&&!Array.isArray(em))throw 0}
+  catch(err){$("note").textContent="Ce fichier n'est pas une sauvegarde de Suivi de stage.";return}
+  pendingImp=d;
+  const who=d.profil&&String(d.profil.nom||"").trim();
+  $("impWho").textContent=who?"Ce fichier appartient à : "+who+".":"Ce fichier ne contient pas de nom.";
+  $("impBox").classList.add("open");$("impBox").scrollIntoView({block:"start"});$("impMine").focus();
+});
+function doImport(mine){
+  const d=pendingImp;pendingImp=null;$("impBox").classList.remove("open");if(!d)return;
+  const parts={stage:Array.isArray(d)?d:d.demandes,emploi:Array.isArray(d)?[]:d.emplois};
+  const nm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  let n=0,skip=0;
+  for(const kind of ["stage","emploi"]){
+    const c=L[kind];if(!Array.isArray(parts[kind]))continue;
+    const have=new Set(data[kind].map(r=>nm(r.entreprise)+"|"+nm(r.poste)));
+    for(const x of parts[kind]){
+      if(!x||typeof x!=="object"||!x.entreprise)continue;
+      if(mine){
         const r={id:String(x.id||newId()),cree:String(x.cree||today())};
         for(const fd of c.fields)r[fd.k]=String(x[fd.k]??"");
         if(Array.isArray(x.journal))r.journal=x.journal.filter(j=>j&&isDate(j.d)&&j.t).map(j=>({d:j.d,t:String(j.t)}));
         data[kind]=data[kind].filter(y=>y.id!==r.id);data[kind].push(r);n++;
+      }else{
+        const sig=nm(x.entreprise)+"|"+nm(x.poste);
+        if(have.has(sig)){skip++;continue}
+        const r={id:newId(),cree:today()};
+        for(const fd of c.fields)r[fd.k]=String(x[fd.k]??"");
+        // on garde les coordonnées de l'entreprise, pas le suivi personnel de l'autre personne
+        r.statut=c.statuts[0];for(const k of ["date","etape","etapeTxt","limite","notes","prepQ","prepNotes"])if(k in r)r[k]="";
+        data[kind].push(r);have.add(sig);n++;
       }
-      put(c,data[kind]);
     }
-    if(d&&d.profil&&typeof d.profil==="object"&&!prof().nom){const p={};for(const k of PF)p[k]=String(d.profil[k]||"");try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){}}
-    renderAll();
-    $("note").textContent=n+" fiche"+(n>1?"s":"")+" importée"+(n>1?"s":"")+".";
-  }catch(err){$("note").textContent="Ce fichier n'est pas une sauvegarde de Suivi de stage."}
+    put(c,data[kind]);
+  }
+  if(mine&&d.profil&&typeof d.profil==="object"&&String(d.profil.nom||"").trim()){const p={};for(const k of PF)p[k]=String(d.profil[k]||"");try{localStorage.setItem(PK,JSON.stringify(p))}catch(e){}profLabel()}
+  renderAll();
+  $("note").textContent=mine?"Sauvegarde restaurée : "+n+" fiche"+(n>1?"s":"")+".":n+" entreprise"+(n>1?"s":"")+" ajoutée"+(n>1?"s":"")+(skip?" ("+skip+" déjà dans ta liste, pas touchée"+(skip>1?"s":"")+")":"")+". Ton profil et tes fiches n'ont pas changé.";
+}
+document.addEventListener("click",e=>{
+  const ib=e.target.closest("#impMine,#impOther,#impCancel");if(!ib)return;
+  if(ib.id==="impMine")doImport(true);
+  if(ib.id==="impOther")doImport(false);
+  if(ib.id==="impCancel"){pendingImp=null;$("impBox").classList.remove("open");$("note").textContent="Importation annulée."}
 });
-
 
 // ---- Import CSV (Excel, Google Sheets ou fichier exporté par l'application) ----
 function parseCSV(s){
