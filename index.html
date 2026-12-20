@@ -297,7 +297,7 @@ tr.more td{background:var(--bg);padding:14px 16px}
   </section>
   <div class="tools">
     <fieldset class="tgroup"><legend>⬇ Sortir mes données</legend>
-      <button class="btn" type="button" id="expBtn">Sauvegarder mes données<span>Télécharge une copie de tout : profil, stages et emplois.</span></button>
+      <button class="btn" type="button" id="expBtn">Sauvegarder mes données<span>Crée une copie de tout : profil, stages et emplois. Sur téléphone, tu choisis où l'envoyer.</span></button>
       <button class="btn" type="button" id="csvBtn">Télécharger pour Excel<span>Crée un tableau de cet onglet à ouvrir dans Excel. Ne sert pas à importer.</span></button>
     </fieldset>
     <fieldset class="tgroup"><legend>⬆ Ajouter des données</legend>
@@ -569,18 +569,33 @@ function morePanel(c,r){
       <details><summary>Questions qu'on pose souvent en entrevue</summary><ol class="qlist">${QUESTIONS.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></details>
     </div>${c===L.stage?proposeBox(r):""}</div>`;
 }
+const BK="suivi-derniere-sauvegarde",BD="suivi-debut-activite";
+function backupDue(){
+  const started=data.emploi.length>0||data.stage.some(r=>r.statut!=="À contacter"||(Array.isArray(r.journal)&&r.journal.length)||r.cree);
+  if(!started)return 0;
+  if(!lsGet(BD))lsSet(BD,today());
+  const ref=lsGet(BK)||lsGet(BD),t=today();
+  if(addDays(ref,7)>t)return 0;
+  return Math.round((new Date(t)-new Date(ref))/864e5);
+}
+function backupHTML(){
+  const n=backupDue();if(!n)return "";
+  const last=lsGet(BK);
+  return `<span>${last?`Ta dernière sauvegarde date de ${n} jours.`:"Tu n'as pas encore sauvegardé tes données."} Garde une copie au cas où tu changes d'appareil ou effaces ton navigateur.</span><button class="btn" type="button" id="bannerSave">Sauvegarder maintenant</button>`;
+}
 function banner(){
-  const b=$("banner");if(view==="cal"){b.hidden=true;return}
+  const b=$("banner"),bk=backupHTML();
+  if(view==="cal"){b.hidden=!bk;b.innerHTML=bk;return}
   const c=L[view],t=today(),tm=addDays(t,1),rows=data[view];
   const due=rows.filter(r=>{const x=relance(c,r);return x&&x<=t}).length;
   const iv=rows.filter(r=>isDate(r.etape)&&(r.etape===t||r.etape===tm));
   const parts=[];
   if(due)parts.push(due+(due>1?" relances à faire aujourd'hui":" relance à faire aujourd'hui"));
   for(const r of iv)parts.push((r.etapeTxt||"Prochaine étape")+" "+(r.etape===t?"aujourd'hui":"demain")+" : "+(r.entreprise||""));
-  if(!prof().nom){b.hidden=false;b.innerHTML=`<span>Commence par remplir ton profil : ton nom et tes infos s'ajouteront tout seuls dans tes courriels.${parts.length?" · "+parts.map(esc).join(" · "):""}</span><button class="btn" type="button" id="bannerProf">Remplir mon profil</button>${due?`<button class="btn" type="button" id="bannerBtn">${$("fDue").checked?"Tout afficher":"Voir les relances"}</button>`:""}`;return}
-  if(!parts.length){b.hidden=true;return}
+  if(!prof().nom){b.hidden=false;b.innerHTML=`<span>Commence par remplir ton profil : ton nom et tes infos s'ajouteront tout seuls dans tes courriels.${parts.length?" · "+parts.map(esc).join(" · "):""}</span><button class="btn" type="button" id="bannerProf">Remplir mon profil</button>${due?`<button class="btn" type="button" id="bannerBtn">${$("fDue").checked?"Tout afficher":"Voir les relances"}</button>`:""}${bk}`;return}
+  if(!parts.length){b.hidden=!bk;b.innerHTML=bk;return}
   b.hidden=false;
-  b.innerHTML=`<span>${parts.map(esc).join(" · ")}</span>${due?`<button class="btn" type="button" id="bannerBtn">${$("fDue").checked?"Tout afficher":"Voir les relances"}</button>`:""}`;
+  b.innerHTML=`<span>${parts.map(esc).join(" · ")}</span>${due?`<button class="btn" type="button" id="bannerBtn">${$("fDue").checked?"Tout afficher":"Voir les relances"}</button>`:""}${bk}`;
 }
 function renderList(){
   fillFilters();
@@ -745,7 +760,7 @@ $("tbody").addEventListener("click",e=>{
   }
 });
 $("tbody").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-j=t]")){e.preventDefault();e.target.closest("tr").querySelector("[data-act=jadd]").click()}});
-document.addEventListener("click",e=>{if(e.target.id==="bannerBtn"){$("fDue").checked=!$("fDue").checked;pageN[view]=1;renderAll()}if(e.target.id==="bannerProf")openProf()});
+document.addEventListener("click",e=>{if(e.target.id==="bannerBtn"){$("fDue").checked=!$("fDue").checked;pageN[view]=1;renderAll()}if(e.target.id==="bannerProf")openProf();if(e.target.id==="bannerSave")doBackup()});
 document.addEventListener("click",async e=>{
   for(const d of document.querySelectorAll("details.mail[open]"))if(!d.contains(e.target))d.open=false;
   const b=e.target.closest("button.copy");if(!b)return;
@@ -765,10 +780,22 @@ function download(name,text,type){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
-$("expBtn").addEventListener("click",()=>{
-  download("suivi-stage-emploi-"+today()+".json",JSON.stringify({app:"suivi-stage",version:3,exporte:today(),profil:prof(),demandes:data.stage,emplois:data.emploi},null,2),"application/json");
-  $("note").textContent="Copie de sauvegarde téléchargée (stages et emplois).";
-});
+async function doBackup(){
+  const name="suivi-stage-emploi-"+today()+".json",text=JSON.stringify({app:"suivi-stage",version:3,exporte:today(),profil:prof(),demandes:data.stage,emplois:data.emploi},null,2);
+  const done=msg=>{lsSet(BK,today());$("note").textContent=msg;renderAll()};
+  if(IOS||ANDROID){
+    try{
+      const f=new File([text],name,{type:"application/json"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){
+        await navigator.share({files:[f],title:"Sauvegarde Suivi de stage"});
+        done("Sauvegarde envoyée. Garde ce fichier : « Ouvrir une sauvegarde ou une liste » le remet dans l'application.");return;
+      }
+    }catch(e){if(e&&e.name==="AbortError"){$("note").textContent="Sauvegarde annulée.";return}}
+  }
+  download(name,text,"application/json");
+  done("Copie de sauvegarde téléchargée (stages et emplois).");
+}
+$("expBtn").addEventListener("click",doBackup);
 const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
 $("csvBtn").addEventListener("click",()=>{
   const c=L[view],cols=c.fields.filter(f=>f.k!=="notes").concat([{k:"notes",l:"Notes"}]);
