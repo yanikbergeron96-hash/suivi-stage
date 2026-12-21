@@ -531,7 +531,7 @@ function fillFilters(){
 }
 const QUESTIONS=["Parle-moi de toi et de ton parcours.","Pourquoi as-tu choisi le soutien informatique ?","Raconte une fois où tu as réglé un problème difficile.","Comment réagis-tu avec un utilisateur frustré ou pressé ?","Que fais-tu quand tu ne connais pas la réponse ?","As-tu des questions pour nous ? (Prépare-en toujours deux ou trois.)"];
 const openMore=new Set();
-const PAGE=15,pageN={stage:1,emploi:1};
+const PAGE=10,pageN={stage:1,emploi:1};
 function pagerHTML(total,page,pages){
   if(pages<=1)return"";
   const nums=[];for(let i=1;i<=pages;i++)if(i===1||i===pages||Math.abs(i-page)<=1)nums.push(i);
