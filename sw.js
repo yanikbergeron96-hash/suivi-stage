@@ -1,7 +1,8 @@
 // Service worker de Suivi de stage : l'application marche aussi sans internet.
 // La page est toujours prise sur internet en premier (pour avoir la dernière version),
 // et la copie gardée sert seulement quand il n'y a pas de connexion.
-const CACHE = "suivi-stage-v2";
+// « no-cache » oblige le navigateur à vérifier auprès de GitHub au lieu de réutiliser sa copie.
+const CACHE = "suivi-stage-v3";
 const FILES = ["./", "./index.html", "./entreprises.csv", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon.png"];
 
 self.addEventListener("install", e => {
@@ -19,7 +20,7 @@ self.addEventListener("fetch", e => {
   const page = req.mode === "navigate" || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
   if (page) {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req.url, { cache: "no-cache", credentials: "same-origin" }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./", copy)); }
         return res;
       }).catch(() => caches.match("./").then(r => r || caches.match("./index.html")))
@@ -29,7 +30,7 @@ self.addEventListener("fetch", e => {
   // La liste d'entreprises : toujours la version la plus récente, la copie sert sans internet
   if (url.origin === location.origin && /\/entreprises\.csv$/.test(url.pathname)) {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req.url, { cache: "no-cache" }).then(res => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./entreprises.csv", copy)); }
         return res;
       }).catch(() => caches.match("./entreprises.csv"))

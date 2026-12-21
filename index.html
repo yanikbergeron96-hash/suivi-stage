@@ -38,6 +38,7 @@ header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
 .tabs{display:flex;gap:4px;margin-top:20px;border-bottom:2px solid var(--ink);overflow-x:auto}
 .tabs button{min-height:44px;padding:0 18px;border:0;background:none;font-weight:500;color:var(--soft);border-radius:6px 6px 0 0;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media (max-width:480px){.tabs{gap:2px}.tabs button{flex:1 1 auto;padding:4px 8px;white-space:normal;line-height:1.15;font-size:15px}}
 .btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--ink);background:var(--panel);font-weight:500}
 .btn.main{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .stats{display:flex;flex-wrap:wrap;gap:24px;margin:18px 0 6px}
@@ -57,7 +58,7 @@ header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
     </div>
     <nav class="tabs" role="tablist">
       <button role="tab" id="tab-stage" data-v="stage" type="button">Stages</button>
-      <button role="tab" id="tab-emploi" data-v="emploi" type="button">Emplois</button>
+      <button role="tab" id="tab-emploi" data-v="emploi" type="button">Recherche d'emploi</button>
       <button role="tab" id="tab-cal" data-v="cal" type="button">Calendrier</button>
     </nav>
   </div>
@@ -169,6 +170,9 @@ footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
 #banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--acc);color:var(--accink);border-radius:8px;padding:12px 16px;margin-bottom:12px;font-weight:500}
 #banner .btn{min-height:38px;border-color:var(--accink);background:transparent;color:var(--accink)}
 #banner span{flex:1 1 240px}
+#updBar{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--ink);color:var(--bg);border-radius:8px;padding:12px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:640px;margin:0 auto}
+#updBar span{flex:1 1 220px}
+#updBar .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);min-height:40px}
 .mail .tplpick{display:grid;gap:4px;padding:6px 8px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--soft)}
 .mail .tplpick select{min-height:40px;font-size:15px;width:100%}
 .mail .hint{font-size:13px;color:var(--soft);padding:6px 12px 8px;max-width:260px}
@@ -297,7 +301,7 @@ tr.more td{background:var(--bg);padding:14px 16px}
   </section>
   <div class="tools">
     <fieldset class="tgroup"><legend>⬇ Sortir mes données</legend>
-      <button class="btn" type="button" id="expBtn">Sauvegarder mes données<span>Crée une copie de tout : profil, stages et emplois. Sur téléphone, tu choisis où l'envoyer.</span></button>
+      <button class="btn" type="button" id="expBtn">Sauvegarder mes données<span>Crée une copie de tout : profil, stages et recherche d'emploi. Sur téléphone, tu choisis où l'envoyer.</span></button>
       <button class="btn" type="button" id="csvBtn">Télécharger pour Excel<span>Crée un tableau de cet onglet à ouvrir dans Excel. Ne sert pas à importer.</span></button>
     </fieldset>
     <fieldset class="tgroup"><legend>⬆ Ajouter des données</legend>
@@ -342,7 +346,7 @@ const L={
  stage:{key:"suivi-stage-v1",nom:"Stages",un:"demande de stage",statuts:["À contacter","Envoyé","Relancé","Entrevue","Accepté","Refusé"],sent:["Envoyé","Relancé"],envoiTxt:"Envoyé",dateLabel:"Date de contact",
   sujet:"Demande de stage en soutien informatique",
   fields:[{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats",ph:"Infogérance, école, santé…"},...common,{k:"notes",l:"Notes",t:"area",ph:"Numéro de demande, ce qu'ils demandent, date limite…"},{k:"prepQ",l:"Entrevue : questions à poser et points à préparer",t:"area",ph:"Ex. : Quels outils utilisez-vous (billets, Active Directory) ? Comment se passe une journée type ? Qui serait mon superviseur ?"},{k:"prepNotes",l:"Entrevue : notes après la rencontre",t:"area",ph:"Ex. : rencontré Mme X, réponse d'ici vendredi, ils utilisent Intune…"}]},
- emploi:{key:"suivi-emploi-v1",nom:"Emplois",un:"candidature",statuts:["À postuler","Postulé","Relancé","Entrevue","Offre reçue","Accepté","Refusé"],sent:["Postulé","Relancé"],envoiTxt:"Postulé",dateLabel:"Date de candidature",
+ emploi:{key:"suivi-emploi-v1",nom:"Recherche d'emploi",un:"candidature",statuts:["À postuler","Postulé","Relancé","Entrevue","Offre reçue","Accepté","Refusé"],sent:["Postulé","Relancé"],envoiTxt:"Postulé",dateLabel:"Date de candidature",
   sujet:"Candidature : technicien en soutien informatique",
   fields:[{k:"poste",l:"Poste *",req:1,ph:"Technicien en soutien informatique"},{k:"entreprise",l:"Entreprise *",req:1},{k:"categorie",l:"Catégorie",list:"cats"},{k:"offre",l:"Lien de l'offre",ph:"jobillico.com/…"},{k:"limite",l:"Date limite pour postuler",t:"date"},{k:"salaire",l:"Salaire ou taux horaire",ph:"25 $ / h"},...common,{k:"notes",l:"Notes",t:"area",ph:"Ce qu'ils demandent, horaire, avantages…"},{k:"prepQ",l:"Entrevue : questions à poser et points à préparer",t:"area",ph:"Ex. : Quels outils utilisez-vous (billets, Active Directory) ? Comment se passe une journée type ? Qui serait mon superviseur ?"},{k:"prepNotes",l:"Entrevue : notes après la rencontre",t:"area",ph:"Ex. : rencontré Mme X, réponse d'ici vendredi, ils utilisent Intune…"}]}
 };
@@ -618,10 +622,10 @@ function renderList(){
       <td><select data-act="statut" aria-label="Statut">${c.statuts.map(x=>`<option${x===r.statut?" selected":""}>${esc(x)}</option>`).join("")}</select></td>
       <td>${dates.join("")}</td>
       <td>${links(c,r)}</td>
-      <td><div class="links">${rel&&rel<=t?`<button class="mini warn" data-act="relance" type="button">Relance faite</button>`:""}<button class="mini" data-act="more" type="button" aria-expanded="${openMore.has(r.id)}">Détails${Array.isArray(r.journal)&&r.journal.length?" ("+r.journal.length+")":""}</button><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini${armedJob===r.id?" warn":""}" data-act="job" type="button">${armedJob===r.id?"Ajouter quand même ?":"Ajouter aux Emplois"}</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
+      <td><div class="links">${rel&&rel<=t?`<button class="mini warn" data-act="relance" type="button">Relance faite</button>`:""}<button class="mini" data-act="more" type="button" aria-expanded="${openMore.has(r.id)}">Détails${Array.isArray(r.journal)&&r.journal.length?" ("+r.journal.length+")":""}</button><button class="mini" data-act="edit" type="button">Modifier</button>${view==="stage"?`<button class="mini${armedJob===r.id?" warn":""}" data-act="job" type="button">${armedJob===r.id?"Ajouter quand même ?":"Ajouter à la recherche d'emploi"}</button>`:""}<button class="mini${armed===r.id?" warn":""}" data-act="del" type="button">${armed===r.id?"Confirmer ?":"Supprimer"}</button></div></td>
     </tr>${openMore.has(r.id)?`<tr class="more" data-id="${esc(r.id)}"><td colspan="6">${morePanel(c,r)}</td></tr>`:""}`}).join("");
   const e=$("empty");
-  if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Ajouter aux Emplois » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Récupérer les entreprises supprimées »."}
+  if(!data[view].length){e.hidden=false;e.textContent=view==="emploi"?"Aucune candidature pour l'instant. Clique sur « + Ajouter une candidature », ou utilise « Ajouter à la recherche d'emploi » sur un milieu de stage qui t'a plu.":"Aucune entreprise pour l'instant. Ajoute-en une, ou clique sur « Récupérer les entreprises supprimées »."}
   else if(!list.length){e.hidden=false;e.textContent="Rien ne correspond à ces filtres."}
   else e.hidden=true;
 }
@@ -664,7 +668,7 @@ function renderCal(){
   if(selDay){items=by[selDay]||[];title=longDate(selDay)}
   else{items=ev.filter(e=>e.d>=addDays(t,-7)&&e.d<=addDays(t,21)&&(e.type!=="envoi"||e.d>=t));title="À venir (et relances en retard)";items=items.filter(e=>e.d>=t||e.type==="relance")}
   $("agTitle").textContent=title.charAt(0).toUpperCase()+title.slice(1);
-  $("agenda").innerHTML=items.length?items.map(e=>`<li><span class="when">${esc(nice(e.d))}${e.d<t?" (en retard)":""}</span><span><span class="tag ${e.type}">${esc(e.what)}</span><br><button type="button" data-k="${e.kind}" data-id="${esc(e.id)}">${esc(e.who)}</button> <span class="tag">${e.kind==="emploi"?"Emplois":"Stages"}</span></span></li>`).join(""):`<li><span class="when"></span><span class="tag">Rien de prévu${selDay?" ce jour-là":" pour les prochaines semaines"}. Ajoute une date d'entrevue ou de prochaine étape dans une fiche pour la voir ici.</span></li>`;
+  $("agenda").innerHTML=items.length?items.map(e=>`<li><span class="when">${esc(nice(e.d))}${e.d<t?" (en retard)":""}</span><span><span class="tag ${e.type}">${esc(e.what)}</span><br><button type="button" data-k="${e.kind}" data-id="${esc(e.id)}">${esc(e.who)}</button> <span class="tag">${e.kind==="emploi"?"Recherche d'emploi":"Stages"}</span></span></li>`).join(""):`<li><span class="when"></span><span class="tag">Rien de prévu${selDay?" ce jour-là":" pour les prochaines semaines"}. Ajoute une date d'entrevue ou de prochaine étape dans une fiche pour la voir ici.</span></li>`;
 }
 
 function renderAll(){stats();banner();if(view==="cal")renderCal();else renderList()}
@@ -746,7 +750,7 @@ $("tbody").addEventListener("click",e=>{
     const deja=data.emploi.filter(x=>nk(x.entreprise)&&nk(x.entreprise)===nk(r.entreprise));
     if(deja.length&&armedJob!==id){
       armedJob=id;renderList();
-      $("note").textContent=`${r.entreprise} est déjà dans tes Emplois (${deja.length} candidature${deja.length>1?"s":""}${deja.map(x=>x.poste).filter(Boolean).length?" : "+deja.map(x=>x.poste).filter(Boolean).join(", "):""}). Clique sur « Ajouter quand même ? » si c'est pour un autre poste.`;
+      $("note").textContent=`${r.entreprise} est déjà dans ta recherche d'emploi (${deja.length} candidature${deja.length>1?"s":""}${deja.map(x=>x.poste).filter(Boolean).length?" : "+deja.map(x=>x.poste).filter(Boolean).join(", "):""}). Clique sur « Ajouter quand même ? » si c'est pour un autre poste.`;
       setTimeout(()=>{if(armedJob===id){armedJob=null;renderList()}},6000);return;
     }
     armedJob=null;
@@ -794,7 +798,7 @@ async function doBackup(){
     }catch(e){if(e&&e.name==="AbortError"){$("note").textContent="Sauvegarde annulée.";return}}
   }
   download(name,text,"application/json");
-  done("Copie de sauvegarde téléchargée (stages et emplois).");
+  done("Copie de sauvegarde téléchargée (stages et recherche d'emploi).");
 }
 $("expBtn").addEventListener("click",doBackup);
 const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
@@ -922,6 +926,25 @@ if(/^https?:$/.test(location.protocol))fetch("entreprises.csv",{cache:"no-store"
 
 // ---- Application installable (PWA) ----
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+const BUILD="5a3321d7bd";
+let updShown=false;
+async function checkUpdate(){
+  if(updShown||!(location.protocol==="https:"||location.hostname==="localhost")||!navigator.onLine)return;
+  try{
+    const h=await fetch("./?maj="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"");
+    const m=h.match(/const BUILD="([0-9a-f]+)"/);
+    if(m&&m[1]!==BUILD){
+      updShown=true;
+      const d=document.createElement("div");d.id="updBar";d.setAttribute("role","status");
+      d.innerHTML='<span>Une nouvelle version de l\'application est disponible.</span><button class="btn" type="button" id="updBtn">Mettre à jour</button>';
+      document.body.appendChild(d);
+      $("updBtn").addEventListener("click",()=>location.reload());
+    }
+  }catch(e){}
+}
+setTimeout(checkUpdate,3000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});
+setInterval(checkUpdate,15*60*1000);
 {
   const ios=IOS,android=ANDROID;
   const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
