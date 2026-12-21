@@ -2,7 +2,8 @@
 // La page est toujours prise sur internet en premier (pour avoir la dernière version),
 // et la copie gardée sert seulement quand il n'y a pas de connexion.
 // « no-cache » oblige le navigateur à vérifier auprès de GitHub au lieu de réutiliser sa copie.
-const CACHE = "suivi-stage-v3";
+const CACHE = "suivi-stage-v4";
+const PREFIXE = "suivi-stage-v"; // on efface seulement nos anciennes copies, pas celles des autres applications du même site
 const FILES = ["./", "./index.html", "./entreprises.csv", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./favicon.png"];
 
 self.addEventListener("install", e => {
@@ -10,7 +11,7 @@ self.addEventListener("install", e => {
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIXE) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", e => {
@@ -28,12 +29,12 @@ self.addEventListener("fetch", e => {
     return;
   }
   // La liste d'entreprises : toujours la version la plus récente, la copie sert sans internet
-  if (url.origin === location.origin && /\/entreprises\.csv$/.test(url.pathname)) {
+  if (url.origin === location.origin && /\/entreprises(-[a-z]+)?\.csv$/.test(url.pathname)) {
     e.respondWith(
       fetch(req.url, { cache: "no-cache" }).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./entreprises.csv", copy)); }
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(url.pathname, copy)); }
         return res;
-      }).catch(() => caches.match("./entreprises.csv"))
+      }).catch(() => caches.match(url.pathname))
     );
     return;
   }
