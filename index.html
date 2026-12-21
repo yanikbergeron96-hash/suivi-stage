@@ -304,7 +304,7 @@ tr.more td{background:var(--bg);padding:14px 16px}
       <button class="btn" type="button" id="impBtn">Ouvrir une sauvegarde ou une liste<span>Récupère ta sauvegarde, ou ajoute des entreprises d'un fichier.</span></button>
       <button class="btn" type="button" id="seedBtn">Récupérer les entreprises supprimées<span>Remet les entreprises de départ que tu as effacées. Tes fiches restent.</span></button>
     </fieldset>
-    <input type="file" id="impFile" accept=".json,.csv,application/json,text/csv" hidden>
+    <input type="file" id="impFile" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
   </div>
   <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Sauvegarder mes données » de temps en temps pour garder une copie, et « Ouvrir une sauvegarde ou une liste » pour la récupérer sur un autre ordinateur ou pour ajouter une liste d'entreprises en CSV. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire. Tu connais une entreprise qui prend des stagiaires, ou une info est fausse ? Ouvre « Détails » sur la fiche et utilise « Proposer cette entreprise » ou « Signaler une info à corriger ». La liste s'améliore pour tout le monde.<br><br>Créée par Yanik Bergeron, élève du DEP en soutien informatique au CFP des Riverains. © 2026 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">Licence CC BY-NC 4.0</a> : utilisation et modification libres avec crédit à l'auteur, sans utilisation commerciale.</footer>
 </main>
@@ -785,8 +785,9 @@ async function doBackup(){
   const done=msg=>{lsSet(BK,today());$("note").textContent=msg;renderAll()};
   if(IOS||ANDROID){
     try{
-      const f=new File([text],name,{type:"application/json"});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){
+      const opts=[new File([text],name,{type:"application/json"}),new File([text],name.replace(/\.json$/,".txt"),{type:"text/plain"})];
+      const f=navigator.canShare&&opts.find(x=>{try{return navigator.canShare({files:[x]})}catch(e){return false}});
+      if(f){
         await navigator.share({files:[f],title:"Sauvegarde Suivi de stage"});
         done("Sauvegarde envoyée. Garde ce fichier : « Ouvrir une sauvegarde ou une liste » le remet dans l'application.");return;
       }
