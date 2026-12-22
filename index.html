@@ -180,6 +180,9 @@ td select{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
 .tgroup .btn{display:grid;gap:3px;text-align:start;padding:10px 14px;min-height:64px;width:100%}
 .tgroup .btn span{font-weight:400;font-size:14px;opacity:.85}
 .tgroup .btn[hidden]{display:none}
+.tmsg .opts{display:grid;gap:6px;margin-top:10px}
+.tmsg .opts a,.tmsg .opts button{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:15px;text-align:start}
+.tmsg .opts a:hover,.tmsg .opts button:hover{border-color:var(--ink)}
 .tmsg{margin:0;padding:10px 12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:4px;font-size:14px}
 footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
 #banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--acc);color:var(--accink);border-radius:8px;padding:12px 16px;margin-bottom:12px;font-weight:500}
@@ -317,7 +320,7 @@ tr.more td{background:var(--bg);padding:14px 16px}
   <div class="tools">
     <fieldset class="tgroup"><legend>⬇ Sortir mes données</legend>
       <button class="btn" type="button" id="expBtn">Sauvegarder mes données<span>Copie de tout, avec tes infos personnelles. Garde-la pour toi, ne l'envoie à personne.</span></button>
-      <button class="btn" type="button" id="shareBtn">Partager mes entreprises<span>Seulement les entreprises que tu as ajoutées, sans aucune info personnelle. C'est ce fichier-là qu'on peut envoyer.</span></button>
+      <button class="btn" type="button" id="shareBtn">Partager mes entreprises<span>Envoie par courriel au responsable de la liste les entreprises que tu as ajoutées, sans aucune info personnelle.</span></button>
       <p class="tmsg" id="shareMsg" role="status" aria-live="polite" hidden></p>
       <button class="btn" type="button" id="csvBtn">Télécharger pour Excel<span>Crée un tableau de cet onglet à ouvrir dans Excel. Ne sert pas à importer.</span></button>
     </fieldset>
@@ -870,7 +873,7 @@ $("expBtn").addEventListener("click",doBackup);
 const csvCell=v=>`"${String(v??"").replace(/"/g,'""')}"`;
 // ---- Partager mes entreprises : seulement les infos publiques des entreprises, jamais le profil, les statuts, les notes ou des noms de personnes ----
 async function doShareCo(){
-  const say=t=>{$("note").textContent=t;const m=$("shareMsg");m.textContent=t;m.hidden=false};
+  const box=$("shareMsg"),say=(t,html)=>{$("note").textContent=t;box.textContent=t;if(html)box.insertAdjacentHTML("beforeend",html);box.hidden=false};
   const seen=new Set(SEED.map(x=>nmS(x.entreprise))),rows=[];
   for(const r of [...data.stage,...data.emploi]){
     const k=nmS(r.entreprise);
@@ -878,21 +881,27 @@ async function doShareCo(){
     seen.add(k);rows.push(r);
   }
   if(!rows.length){say("Tu n'as ajouté aucune nouvelle entreprise. Celles de la liste de départ sont déjà dans l'application.");return}
+  const n=rows.length+" entreprise"+(rows.length>1?"s":"");
+  // Le message : seulement les infos des entreprises, jamais le profil, les statuts, les notes ou des noms de personnes
+  const fiche=r=>[r.entreprise,[r.categorie,r.ville].filter(Boolean).join(" · "),r.courriel&&"Courriel : "+r.courriel,r.telephone&&"Téléphone : "+r.telephone,r.site&&"Site web : "+r.site,r.adresse&&"Adresse : "+r.adresse].filter(Boolean).join("\n");
+  const sujet="Entreprises à ajouter à la liste de départ";
+  const corps="Bonjour,\n\nVoici "+(rows.length>1?"des entreprises":"une entreprise")+" à ajouter à la liste de départ de l'application Suivi de stage :\n\n"+rows.map(fiche).join("\n\n")+"\n\nMerci !";
+  const rappel="Vérifie les courriels avant d'envoyer : une adresse au nom d'une personne (prenom.nom@…) est un renseignement personnel. Garde plutôt l'adresse générale (info@, emplois@…).";
+  const trop=encodeURIComponent(corps).length>1800;
+  const fichier='<button type="button" id="shareFile">'+(trop?"Télécharger le fichier":"Télécharger un fichier à la place")+'</button>';
+  if(trop){say("Ta liste ("+n+") est trop longue pour un courriel. Télécharge le fichier et envoie-le en pièce jointe au responsable de la liste ("+RESP+"). "+rappel,'<div class="opts">'+fichier+'</div>');return}
+  say(n+" prête"+(rows.length>1?"s":"")+" à envoyer au responsable de la liste, sans tes infos personnelles. Choisis ton courriel, relis le message, puis envoie-le. "+rappel,
+    '<div class="opts">'+composeOpts(RESP,sujet,corps)+'<button type="button" class="copy" data-label="Copier le message" data-copy="'+esc("À : "+RESP+"\nObjet : "+sujet+"\n\n"+corps)+'">Copier le message</button>'+fichier+'</div>');
+}
+function shareFile(){
+  const seen=new Set(SEED.map(x=>nmS(x.entreprise))),rows=[];
+  for(const r of [...data.stage,...data.emploi]){const k=nmS(r.entreprise);if(!k||String(r.id||"").startsWith("depart-")||seen.has(k))continue;seen.add(k);rows.push(r)}
   const head=["ID","Entreprise","Catégorie","Ville","Priorité","Courriel","Téléphone","Site web","Adresse","Personne-ressource","Notes"];
   const lines=[head,...rows.map(r=>["",r.entreprise,r.categorie,r.ville,"",r.courriel,r.telephone,r.site,r.adresse,"",""])].map(l=>l.map(csvCell).join(";"));
-  const text="\ufeff"+lines.join("\r\n"),name="entreprises-a-partager-"+today()+".csv";
-  const n=rows.length+" entreprise"+(rows.length>1?"s":"");
-  const rappel=" Avant de l'envoyer, vérifie les courriels : une adresse au nom d'une personne (prenom.nom@…) est un renseignement personnel. Garde plutôt l'adresse générale (info@, emplois@…).";
-  if(IOS||ANDROID){
-    try{
-      const opts=[new File([text],name,{type:"text/csv"}),new File([text],name.replace(/\.csv$/,".txt"),{type:"text/plain"})];
-      const f=navigator.canShare&&opts.find(x=>{try{return navigator.canShare({files:[x]})}catch(e){return false}});
-      if(f){await navigator.share({files:[f],title:"Entreprises à partager"});say(n+" partagée"+(rows.length>1?"s":"")+", sans tes infos personnelles."+rappel);return}
-    }catch(e){if(e&&e.name==="AbortError"){say("Partage annulé.");return}}
-  }
-  download(name,text,"text/csv");
-  say("Fichier créé avec "+n+", sans tes infos personnelles."+rappel);
+  download("entreprises-a-partager-"+today()+".csv","\ufeff"+lines.join("\r\n"),"text/csv");
+  $("note").textContent="Fichier téléchargé, sans tes infos personnelles.";
 }
+document.addEventListener("click",e=>{if(e.target.id==="shareFile")shareFile()});
 $("shareBtn").addEventListener("click",doShareCo);
 $("csvBtn").addEventListener("click",()=>{
   const c=L[view],cols=c.fields.filter(f=>f.k!=="notes").concat([{k:"notes",l:"Notes"}]);
@@ -1038,7 +1047,7 @@ if(!NEEDPROG&&/^https?:$/.test(location.protocol))fetch(PROG.csv,{cache:"no-stor
 
 // ---- Application installable (PWA) ----
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-const BUILD="1068f04c8d";
+const BUILD="e91e14e4b9";
 let updShown=false;
 async function checkUpdate(){
   if(updShown||!(location.protocol==="https:"||location.hostname==="localhost")||!navigator.onLine)return;
