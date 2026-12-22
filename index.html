@@ -201,6 +201,31 @@ footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
 .mail .hint{font-size:13px;color:var(--soft);padding:6px 12px 8px;max-width:260px}
 .mail .menu{min-width:260px}
 tr.more td{background:var(--bg);padding:14px 16px}
+/* Chaque entreprise dans sa propre boîte */
+.listSheet{background:none;border:0}
+#list{border-collapse:separate;border-spacing:0}
+#list tr.gap td{height:12px;padding:0;border:0;background:none}
+#list tr.rec td,#list tr.more td{border-bottom:0}
+#list tr.rec td{background:var(--panel);border-top:1px solid var(--line)}
+#list tr.rec td:first-child,#list tr.more td{border-left:1px solid var(--line)}
+#list tr.rec td:last-child,#list tr.more td{border-right:1px solid var(--line)}
+#list tr.rec td:first-child{border-top-left-radius:8px}
+#list tr.rec td:last-child{border-top-right-radius:8px}
+#list tr.rec:not(.open) td,#list tr.more td{border-bottom:1px solid var(--line)}
+#list tr.rec:not(.open) td:first-child,#list tr.more td{border-bottom-left-radius:8px}
+#list tr.rec:not(.open) td:last-child,#list tr.more td{border-bottom-right-radius:8px}
+#list tr.more td{border-top:1px dashed var(--line)}
+#list tr.rec.open td:first-child,#list tr.rec.open td:last-child{border-bottom-left-radius:0;border-bottom-right-radius:0}
+@media(max-width:600px){
+  #list tr.rec td,#list tr.more td{border:0!important;border-radius:0!important;background:none!important}
+  #list tr.rec td{padding-inline-start:0!important}
+  #list tr.rec td::before{display:none}
+  #list tr.rec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  #list tr.rec.open{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:1px dashed var(--line)}
+  #list tr.more{background:var(--bg);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:12px}
+  #list tr.gap{display:block;height:12px;padding:0}
+  #list tr.gap td{display:none}
+}
 .stack tr.more td{padding-inline-start:16px}
 .stack tr.more td::before{display:none}
 .morebox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 28px}
@@ -248,7 +273,7 @@ tr.more td{background:var(--bg);padding:14px 16px}
       <select id="fCat" aria-label="Filtrer par catégorie"></select>
       <label class="chk"><input type="checkbox" id="fDue"> Relances dues</label>
     </div>
-    <div class="sheet">
+    <div class="sheet listSheet">
       <table class="stack" id="list">
         <thead id="thead"></thead>
         <tbody id="tbody"></tbody>
@@ -690,14 +715,14 @@ function renderList(){
   const pages=Math.max(1,Math.ceil(list.length/PAGE));pageN[view]=Math.min(Math.max(1,pageN[view]||1),pages);
   const shown=list.slice((pageN[view]-1)*PAGE,pageN[view]*PAGE);
   $("pager").innerHTML=pagerHTML(list.length,pageN[view],pages);
-  $("tbody").innerHTML=shown.map(r=>{
+  $("tbody").innerHTML=shown.map((r,i)=>{
     const rel=relance(c,r),dates=[];
     if(isDate(r.date))dates.push(`<div class="dl">${c.sent.includes(r.statut)||r.statut!==c.statuts[0]?esc(c.envoiTxt):"Date"} ${esc(nice(r.date))}</div>`);
     if(rel)dates.push(`<div class="dl ${rel<=t?"due":""}">Relance ${esc(nice(rel))}${rel<=t?" (à faire)":""}</div>`);
     if(isDate(r.etape))dates.push(`<div class="dl step">${esc(r.etapeTxt||"Prochaine étape")} : ${esc(nice(r.etape))}</div>`);
     if(isDate(r.limite))dates.push(`<div class="dl ${r.limite<=addDays(t,3)?"due":""}">Date limite ${esc(nice(r.limite))}</div>`);
     const head=view==="emploi"?`<div class="name">${esc(r.poste)}</div><div>${esc(r.entreprise)}</div>`:`<div class="name">${esc(r.entreprise)}</div>`;
-    return `<tr data-id="${esc(r.id)}">
+    return `${i?'<tr class="gap" aria-hidden="true"><td colspan="6"></td></tr>':""}<tr class="rec${openMore.has(r.id)?" open":""}" data-id="${esc(r.id)}">
       <td>${head}<div class="sub">${esc([r.categorie,r.ville,r.salaire].filter(Boolean).join(" · "))}</div>${r.personne?`<div class="sub">Contact : ${esc(r.personne)}</div>`:""}${r.notes?`<div class="sub">${esc(r.notes)}</div>`:""}</td>
       <td><span class="pill p-${esc(r.priorite)}">${esc(r.priorite||"")}</span></td>
       <td><select data-act="statut" aria-label="Statut">${c.statuts.map(x=>`<option${x===r.statut?" selected":""}>${esc(x)}</option>`).join("")}</select></td>
@@ -1097,7 +1122,7 @@ if(!NEEDPROG&&/^https?:$/.test(location.protocol))fetch(PROG.csv,{cache:"no-stor
 
 // ---- Application installable (PWA) ----
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-const BUILD="78f0b29d6a";
+const BUILD="e6b5656105";
 let updShown=false;
 async function checkUpdate(){
   if(updShown||!(location.protocol==="https:"||location.hostname==="localhost")||!navigator.onLine)return;
