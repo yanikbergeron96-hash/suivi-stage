@@ -4,6 +4,8 @@ Application pour suivre ses demandes de stage et d'emploi en soutien informatiqu
 
 **Lien de l'application :** https://yanikbergeron96-hash.github.io/suivi-stage/
 
+L'application est en **version bêta** : elle est essayée par un petit groupe avant d'être offerte plus largement.
+
 Créée par Yanik Bergeron, élève du DEP en soutien informatique au CFP des Riverains, pour les élèves qui cherchent un stage.
 
 Cette page explique comment entretenir l'application. Elle est écrite pour la personne qui s'occupe de la liste d'entreprises, aujourd'hui ou plus tard.
@@ -94,9 +96,25 @@ Dans l'application, chaque fiche a un bouton **Détails** qui montre une section
 
 L'élève envoie alors un courriel déjà rempli à la personne responsable. Le sujet commence par **« Suivi de stage – Nouvelle entreprise »** ou **« Suivi de stage – Correction »**. Les notes, l'historique et les noms de personnes de l'élève ne sont pas envoyés.
 
+### Plusieurs entreprises d'un coup : « Partager mes entreprises »
+
+Dans la section « Sortir mes données », le bouton **Partager mes entreprises** prépare un courriel adressé à la personne responsable, avec **seulement les entreprises que l'élève a ajoutées lui-même**. Pour chaque entreprise : nom, catégorie, ville, courriel, téléphone, site web et adresse. Le profil, les statuts, les notes, l'historique et les noms de personnes ne sont jamais inclus. Le sujet est **« Entreprises à ajouter à la liste de départ »**.
+
+Au-delà d'environ 15 entreprises, le message est trop long : l'application propose alors un fichier CSV, que l'élève envoie en pièce jointe.
+
+### Ajouter ce que tu reçois : « Coller une liste reçue par courriel »
+
+1. Ouvre le courriel reçu et copie tout son texte (Ctrl+A, puis Ctrl+C). Un courriel transféré fonctionne aussi.
+2. Dans l'application, section « Ajouter des données », clique sur **Coller une liste reçue par courriel**.
+3. Colle le texte, puis clique sur **Ajouter ces entreprises aux Stages**.
+
+Les entreprises s'ajoutent à ton onglet Stages. Celles que tu as déjà ne sont pas recopiées. Ensuite, vérifie-les avec la liste ci-dessus, et seulement celles qui passent la vérification vont dans `entreprises.csv`. Pour un fichier CSV reçu en pièce jointe, utilise plutôt **Ouvrir une sauvegarde ou une liste**.
+
+**Supprime le courriel une fois les entreprises ajoutées**, corbeille comprise : il contient l'adresse de l'élève.
+
 **Conseils :**
 
-- Crée un filtre dans ta boîte de courriel pour ranger automatiquement les messages dont le sujet commence par « Suivi de stage – ».
+- Crée un filtre dans ta boîte de courriel pour ranger automatiquement les messages dont le sujet commence par « Suivi de stage – » ou « Entreprises à ajouter ».
 - Pas besoin de répondre au jour le jour. Une mise à jour au début de chaque session de stages suffit : regroupe les propositions, vérifie-les avec la liste ci-dessus, ajoute-les au CSV, publie.
 
 ---
@@ -127,7 +145,8 @@ L'idéal est une adresse réservée à l'application, comme une boîte Gmail cr�
 
 - Tout ce que l'élève entre (profil, statuts, notes, historique) reste **dans son navigateur, sur son appareil**. Rien n'est envoyé sur GitHub ni ailleurs.
 - Le téléphone et l'ordinateur ne se synchronisent pas. Pour passer de l'un à l'autre : **Sauvegarder mes données** sur un appareil, puis **Ouvrir une sauvegarde ou une liste → « C'est ma sauvegarde »** sur l'autre.
-- Le fichier de sauvegarde contient le profil et toutes les fiches de l'élève. On ne l'envoie à personne. Pour partager une liste d'entreprises entre élèves, l'autre personne choisit **« C'est le fichier de quelqu'un d'autre »** : seules les entreprises sont ajoutées, sans les notes ni le profil.
+- Le fichier de sauvegarde contient le profil et toutes les fiches de l'élève. **On ne l'envoie à personne**, et l'application le rappelle sur le bouton. Pour envoyer des entreprises à la personne responsable, on utilise **Partager mes entreprises**. Pour partager une liste d'entreprises entre élèves, l'autre personne choisit **« C'est le fichier de quelqu'un d'autre »** : seules les entreprises sont ajoutées, sans les notes ni le profil.
+- **Loi 25** (protection des renseignements personnels au Québec) : la personne responsable ne reçoit que des informations publiques d'entreprises. Elle ne garde aucune sauvegarde d'élève, et supprime les courriels reçus une fois les entreprises ajoutées. Le principe : ne recueillir que ce dont on a besoin.
 
 ---
 

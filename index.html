@@ -47,6 +47,7 @@ header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
 .stats .hot b{color:var(--acc)}
 #note{font-size:13px;color:var(--soft);min-height:20px;margin-bottom:10px}
 label[hidden]{display:none}
+.betaTag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font-size:13px;font-weight:700;letter-spacing:.03em}
 .betaNote{margin:0 0 8px;padding:6px 10px;border-left:4px solid var(--acc);background:var(--panel);font-size:14px}
 .progTag:not([hidden]){display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:99px;background:var(--acc);color:var(--accink);font-size:13px;font-weight:700}
 #progPick{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.55);display:grid;place-items:center;padding:16px}
@@ -60,7 +61,7 @@ label[hidden]{display:none}
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>Suivi de stage et d'emploi</h1>
+        <h1>Suivi de stage et d'emploi <span class="betaTag">Version bêta</span></h1>
         <p class="progTag" id="progTag" hidden></p>
         <p>Tes demandes, tes candidatures, tes relances et tes entrevues au même endroit. Inclut une liste de départ de <span id="seedCount">53</span> milieux de stage à Montréal, à Laval, sur la Rive-Nord et dans Lanaudière.</p>
       </div>
@@ -183,6 +184,10 @@ td select{min-height:36px;padding:4px 8px;width:auto;font-size:15px}
 .tmsg .opts{display:grid;gap:6px;margin-top:10px}
 .tmsg .opts a,.tmsg .opts button{display:flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:15px;text-align:start}
 .tmsg .opts a:hover,.tmsg .opts button:hover{border-color:var(--ink)}
+.tmsg label{display:block;font-weight:700;margin-bottom:6px}
+.tmsg textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+#pasteMsg{margin:8px 0 0}
+#pasteMsg:empty{display:none}
 .tmsg{margin:0;padding:10px 12px;border-left:4px solid var(--acc);background:var(--bg);border-radius:4px;font-size:14px}
 footer{font-size:13px;color:var(--soft);padding-bottom:40px;max-width:90ch}
 #banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--acc);color:var(--accink);border-radius:8px;padding:12px 16px;margin-bottom:12px;font-weight:500}
@@ -326,11 +331,18 @@ tr.more td{background:var(--bg);padding:14px 16px}
     </fieldset>
     <fieldset class="tgroup"><legend>⬆ Ajouter des données</legend>
       <button class="btn" type="button" id="impBtn">Ouvrir une sauvegarde ou une liste<span>Récupère ta sauvegarde, ou ajoute des entreprises d'un fichier.</span></button>
+      <button class="btn" type="button" id="pasteBtn" aria-expanded="false" aria-controls="pasteBox">Coller une liste reçue par courriel<span>Pour le responsable de la liste : ajoute d'un coup les entreprises d'un courriel « Partager mes entreprises ».</span></button>
+      <div class="tmsg" id="pasteBox" hidden>
+        <label for="pasteTxt">Colle ici le texte du courriel reçu</label>
+        <textarea id="pasteTxt" rows="8" placeholder="Bonjour,&#10;&#10;Voici des entreprises à ajouter…&#10;&#10;Nom de l'entreprise&#10;Ville : …&#10;Courriel : …"></textarea>
+        <div class="opts"><button type="button" id="pasteGo">Ajouter ces entreprises aux Stages</button><button type="button" id="pasteCancel">Annuler</button></div>
+        <p id="pasteMsg" role="status" aria-live="polite"></p>
+      </div>
       <button class="btn" type="button" id="seedBtn">Récupérer les entreprises supprimées<span>Remet les entreprises de départ que tu as effacées. Tes fiches restent.</span></button>
     </fieldset>
     <input type="file" id="impFile" accept=".json,.txt,.csv,application/json,text/plain,text/csv" hidden>
   </div>
-  <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Sauvegarder mes données » de temps en temps pour garder une copie, et « Ouvrir une sauvegarde ou une liste » pour la récupérer sur un autre ordinateur ou pour ajouter une liste d'entreprises en CSV. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire. Tu connais une entreprise qui prend des stagiaires, ou une info est fausse ? Ouvre « Détails » sur la fiche et utilise « Proposer cette entreprise » ou « Signaler une info à corriger ». La liste s'améliore pour tout le monde.<br><br>Créée par Yanik Bergeron, élève du DEP en soutien informatique au CFP des Riverains. © 2026 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">Licence CC BY-NC 4.0</a> : utilisation et modification libres avec crédit à l'auteur, sans utilisation commerciale.</footer>
+  <footer>Tes listes sont gardées seulement dans ce navigateur, sur cet appareil. Utilise « Sauvegarder mes données » de temps en temps pour garder une copie, et « Ouvrir une sauvegarde ou une liste » pour la récupérer sur un autre ordinateur ou pour ajouter une liste d'entreprises en CSV. La relance est prévue 7 jours après l'envoi. Les contacts de la liste de départ ont été trouvés en décembre 2026 : vérifie-les avant d'écrire. Tu connais une entreprise qui prend des stagiaires, ou une info est fausse ? Ouvre « Détails » sur la fiche et utilise « Proposer cette entreprise » ou « Signaler une info à corriger ». Pour en envoyer plusieurs d'un coup, utilise « Partager mes entreprises ». La liste s'améliore pour tout le monde.<br><br>Créée par Yanik Bergeron, élève du DEP en soutien informatique au CFP des Riverains. © 2026 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" target="_blank" rel="noopener" style="color:inherit">Licence CC BY-NC 4.0</a> : utilisation et modification libres avec crédit à l'auteur, sans utilisation commerciale.</footer>
 </main>
 
 <script>
@@ -883,7 +895,7 @@ async function doShareCo(){
   if(!rows.length){say("Tu n'as ajouté aucune nouvelle entreprise. Celles de la liste de départ sont déjà dans l'application.");return}
   const n=rows.length+" entreprise"+(rows.length>1?"s":"");
   // Le message : seulement les infos des entreprises, jamais le profil, les statuts, les notes ou des noms de personnes
-  const fiche=r=>[r.entreprise,[r.categorie,r.ville].filter(Boolean).join(" · "),r.courriel&&"Courriel : "+r.courriel,r.telephone&&"Téléphone : "+r.telephone,r.site&&"Site web : "+r.site,r.adresse&&"Adresse : "+r.adresse].filter(Boolean).join("\n");
+  const fiche=r=>[r.entreprise,r.categorie&&"Catégorie : "+r.categorie,r.ville&&"Ville : "+r.ville,r.courriel&&"Courriel : "+r.courriel,r.telephone&&"Téléphone : "+r.telephone,r.site&&"Site web : "+r.site,r.adresse&&"Adresse : "+r.adresse].filter(Boolean).join("\n");
   const sujet="Entreprises à ajouter à la liste de départ";
   const corps="Bonjour,\n\nVoici "+(rows.length>1?"des entreprises":"une entreprise")+" à ajouter à la liste de départ de l'application Suivi de stage :\n\n"+rows.map(fiche).join("\n\n")+"\n\nMerci !";
   const rappel="Vérifie les courriels avant d'envoyer : une adresse au nom d'une personne (prenom.nom@…) est un renseignement personnel. Garde plutôt l'adresse générale (info@, emplois@…).";
@@ -1016,6 +1028,44 @@ function importCSV(txt){
   put(c,data[kind]);renderAll();
   $("note").textContent=n+" entreprise"+(n>1?"s":"")+" ajoutée"+(n>1?"s":"")+" à l'onglet "+c.nom+(dup?" ("+dup+" déjà dans ta liste, pas recopiée"+(dup>1?"s":"")+")":"")+".";
 }
+// ---- Coller une liste reçue par courriel (« Partager mes entreprises ») ----
+function parseShared(txt){
+  const LAB={"categorie":"Catégorie","ville":"Ville","courriel":"Courriel","email":"Courriel","telephone":"Téléphone","tel":"Téléphone","site web":"Site web","site":"Site web","adresse":"Adresse"};
+  const lines=String(txt).replace(/\r/g,"").split("\n").map(l=>l.replace(/^\s*(>\s*)+/,"").trim());
+  const blocks=[];let cur=[];
+  for(const l of lines){if(l){cur.push(l)}else if(cur.length){blocks.push(cur);cur=[]}}
+  if(cur.length)blocks.push(cur);
+  const villes=new Set(SEED.map(x=>norm(x.ville)).filter(Boolean)),out=[];
+  for(const b of blocks){
+    const nom=b[0];
+    if(/[:@]/.test(nom)||/^(bonjour|salut|voici|merci|cordialement|--)/i.test(nom)||nom.length>120)continue;
+    const r={"Entreprise":nom};
+    for(const l of b.slice(1)){
+      const m=l.match(/^([^:]{2,20}?)\s*:\s*(.+)$/);
+      if(m&&LAB[norm(m[1])]){r[LAB[norm(m[1])]]=m[2].trim();continue}
+      if(l.includes(" · ")){const [a,c]=l.split(" · ");r["Catégorie"]=r["Catégorie"]||a.trim();r["Ville"]=r["Ville"]||(c||"").trim();continue}
+      if(!r["Ville"]&&villes.has(norm(l)))r["Ville"]=l;else if(!r["Catégorie"])r["Catégorie"]=l;
+    }
+    if(r["Courriel"]||r["Téléphone"]||r["Site web"])out.push(r); // au moins un moyen de contact, sinon ce n'est pas une fiche
+  }
+  return out;
+}
+{
+  const box=$("pasteBox"),btn=$("pasteBtn"),msg=$("pasteMsg");
+  const close=()=>{box.hidden=true;btn.setAttribute("aria-expanded","false")};
+  btn.addEventListener("click",()=>{const open=box.hidden;box.hidden=!open;btn.setAttribute("aria-expanded",String(open));if(open){msg.textContent="";$("pasteTxt").focus()}});
+  $("pasteCancel").addEventListener("click",()=>{$("pasteTxt").value="";close();btn.focus()});
+  $("pasteGo").addEventListener("click",()=>{
+    const rows=parseShared($("pasteTxt").value);
+    if(!rows.length){msg.textContent="Aucune entreprise trouvée. Colle le texte complet du courriel « Partager mes entreprises » : chaque entreprise doit avoir au moins un courriel, un téléphone ou un site web.";return}
+    const H=["Entreprise","Catégorie","Ville","Courriel","Téléphone","Site web","Adresse"];
+    const csv=[H,...rows.map(r=>H.map(h=>r[h]||""))].map(l=>l.map(csvCell).join(";")).join("\n");
+    if(view!=="stage")setView("stage");
+    importCSV(csv);
+    msg.textContent=$("note").textContent+" Pense à supprimer le courriel reçu.";
+    $("pasteTxt").value="";
+  });
+}
 // ---- Choix du programme (version à plusieurs programmes) ----
 {
   const dl=$("cats");if(dl)dl.innerHTML=PROG.cats.map(c=>`<option>${esc(c)}</option>`).join("");
@@ -1047,7 +1097,7 @@ if(!NEEDPROG&&/^https?:$/.test(location.protocol))fetch(PROG.csv,{cache:"no-stor
 
 // ---- Application installable (PWA) ----
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-const BUILD="e91e14e4b9";
+const BUILD="78f0b29d6a";
 let updShown=false;
 async function checkUpdate(){
   if(updShown||!(location.protocol==="https:"||location.hostname==="localhost")||!navigator.onLine)return;
