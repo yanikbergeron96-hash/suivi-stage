@@ -566,7 +566,18 @@ function mergeSeed(){
   // Ajoute les entreprises jamais vues, remplit les cases vides, ne remet jamais une entreprise que la personne a supprimée.
   let vus;try{vus=new Set(JSON.parse(lsGet(SK.vus)||"null")||[])}catch(e){vus=new Set()}
   const first=lsGet("suivi-stage-v1-depart")!=="1";
-  if(!lsGet(SK.vus)&&!first&&PROG_ID==="info")for(const s of SEED_BUILTIN)vus.add(s.id);
+  // Numéro le plus élevé de la liste de départ que la personne a déjà reçu (depart-38 → 38)
+  const num=id=>{const m=/^depart-(\d+)$/.exec(String(id||""));return m?+m[1]:0};
+  const noms=new Set(data.stage.map(r=>nmS(r.entreprise)));
+  const maxRecu=Math.max(0,...data.stage.map(r=>num(r.id)),...SEED_BUILTIN.filter(x=>noms.has(nmS(x.entreprise))).map(x=>num(x.id)));
+  // Ancienne version sans liste des « vues » : seules les entreprises jusqu'au plus haut numéro reçu ont été vues.
+  // Les plus récentes n'ont jamais été proposées : on les ajoute.
+  if(!lsGet(SK.vus)&&!first&&PROG_ID==="info")for(const s of SEED_BUILTIN)if(num(s.id)&&num(s.id)<=maxRecu)vus.add(s.id);
+  // Réparation unique : une version précédente a marqué par erreur toute la liste comme « vue » chez ces personnes.
+  if(PROG_ID==="info"&&!lsGet("suivi-depart-repare-1")){
+    if(maxRecu>0)for(const id of [...vus])if(num(id)>maxRecu)vus.delete(id);
+    lsSet("suivi-depart-repare-1","1");
+  }
   let added=0,changed=false;
   const h=hashStr(JSON.stringify(SEED));
   for(const s of SEED){
@@ -579,7 +590,8 @@ function mergeSeed(){
   lsSet(SK.vus,JSON.stringify([...vus]));lsSet(SK.hash,h);lsSet("suivi-stage-v1-depart","1");
   return added;
 }
-if(!NEEDPROG)mergeSeed();
+const premiereFois=lsGet("suivi-stage-v1-depart")!=="1";
+const seedAjout=NEEDPROG?0:mergeSeed();
 
 let view="stage",editing=null,editKind=null,armed=null,armedJob=null,calMonth=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})(),selDay=null;
 
@@ -1153,6 +1165,7 @@ $("helpBtn").addEventListener("click",openHelp);
 $("helpClose").addEventListener("click",closeHelp);
 $("helpProf").addEventListener("click",()=>{closeHelp();openProf()});
 setView(fromHash());profLabel();
+if(seedAjout&&!premiereFois)$("note").textContent="Liste de départ mise à jour : "+seedAjout+" nouvelle"+(seedAjout>1?"s":"")+" entreprise"+(seedAjout>1?"s":"")+" ajoutée"+(seedAjout>1?"s":"")+".";
 if(!NEEDPROG&&!store.getItem(PK_GUIDE)&&!document.querySelector(".modalBox.open"))openHelp();
 $("seedCount").textContent=SEED.length;
 if(!NEEDPROG&&/^https?:$/.test(location.protocol))fetch(PROG.csv,{cache:"no-store"}).then(r=>r.ok?r.text():null).then(txt=>{
@@ -1164,7 +1177,7 @@ if(!NEEDPROG&&/^https?:$/.test(location.protocol))fetch(PROG.csv,{cache:"no-stor
 
 // ---- Application installable (PWA) ----
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-const BUILD="0c13e3f6bc";
+const BUILD="6fbd6d2bbc";
 let updShown=false;
 async function checkUpdate(){
   if(updShown||!(location.protocol==="https:"||location.hostname==="localhost")||!navigator.onLine)return;
