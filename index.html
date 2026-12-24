@@ -120,6 +120,7 @@ textarea{min-height:80px;resize:vertical}
     <h3>Questions fréquentes</h3>
     <div class="faq">
       <details><summary>Où sont gardées mes données ?</summary><p>Seulement dans ce navigateur, sur cet appareil. Personne d'autre ne les voit, pas même la personne qui gère l'application. Si tu effaces les données du navigateur, elles disparaissent : clique sur « Sauvegarder mes données » de temps en temps. L'application te le rappelle aux 7 jours.</p></details>
+      <details><summary>Comment avoir la dernière version ?</summary><p>Ouvre l'application avec Internet. Si tu vois la barre « Une nouvelle version est disponible », clique sur « Mettre à jour ». Sinon, recharge la page une fois. Si tu as installé l'application, ferme-la complètement et rouvre-la. Tes données restent là : une mise à jour n'efface rien.</p></details>
       <details><summary>Comment passer du téléphone à l'ordinateur ?</summary><p>Les appareils ne se synchronisent pas tout seuls. Sur le premier, clique sur « Sauvegarder mes données ». Sur l'autre, clique sur « Ouvrir une sauvegarde ou une liste », puis « C'est ma sauvegarde ».</p></details>
       <details><summary>Est-ce que je peux envoyer ma sauvegarde à quelqu'un ?</summary><p>Non. Elle contient tes infos personnelles : ton profil, tes notes, tes entrevues. Garde-la pour toi.</p></details>
       <details><summary>Comment proposer des entreprises pour la liste de départ ?</summary><p>Clique sur « Partager mes entreprises ». Le courriel contient seulement les infos des entreprises que tu as ajoutées, jamais tes infos personnelles. Pour une seule entreprise, ouvre ses « Détails » et choisis « Proposer cette entreprise ».</p></details>
@@ -1163,7 +1164,7 @@ if(!NEEDPROG&&/^https?:$/.test(location.protocol))fetch(PROG.csv,{cache:"no-stor
 
 // ---- Application installable (PWA) ----
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-const BUILD="72980744ec";
+const BUILD="0c13e3f6bc";
 let updShown=false;
 async function checkUpdate(){
   if(updShown||!(location.protocol==="https:"||location.hostname==="localhost")||!navigator.onLine)return;
